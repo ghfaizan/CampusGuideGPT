@@ -12,6 +12,7 @@ import { Sidebar } from "./Sidebar"
 import { MessageList } from "./MessageList"
 import { Composer } from "./Composer"
 import { EmptyState } from "./EmptyState"
+import { StarterQuestions } from "./StarterQuestions"
 
 const DESKTOP_QUERY = "(min-width: 768px)"
 
@@ -116,8 +117,9 @@ export function ChatShell({ user, onSignIn }: ChatShellProps) {
         {messages.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-7 overflow-y-auto px-4">
             <EmptyState name={user.displayName?.trim().split(/\s+/)[0]} />
-            <div className="w-full">
+            <div className="flex w-full flex-col gap-1">
               <Composer onSend={sendMessage} isSending={isSending} />
+              <StarterQuestions isDisabled={isSending} onPick={(q) => void sendMessage(q)} />
             </div>
           </div>
         ) : (
