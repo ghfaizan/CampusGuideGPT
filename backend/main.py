@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import json
 from collections.abc import AsyncIterator
@@ -63,6 +64,10 @@ def _clean_history(history: list[Turn]) -> list[dict]:
     ]
 
 
+def _retrieve(text: str) -> list[dict]:
+    return vectors.search(encode(text))
+
+
 def _search_text(question: str, history: list[dict]) -> str:
     last_user = next((t["content"] for t in reversed(history) if t["role"] == "user"), "")
     return f"{last_user}\n{question}" if last_user else question
@@ -79,7 +84,7 @@ async def health(request: Request):
 async def stats(request: Request, secret: str = ""):
     if secret != STATS_SECRET:
         return JSONResponse(status_code=403, content={"error": "forbidden"})
-    total = usage.total_today()
+    total = await asyncio.to_thread(usage.total_today)
     return {
         "date":           usage.today(),
         "requests_today": total,
@@ -95,12 +100,12 @@ DECLINE = (
 )
 
 
-def _gate(uid: str, raw: str) -> tuple[JSONResponse | None, str]:
+async def _gate(uid: str, raw: str) -> tuple[JSONResponse | None, str]:
     is_valid, result = sanitize(raw)
     if not is_valid:
         return JSONResponse(status_code=400, content={"error": result}), ""
 
-    total, mine = usage.counts(uid)
+    total, mine = await asyncio.to_thread(usage.counts, uid)
     if mine >= USER_DAILY_LIMIT:
         return JSONResponse(
             status_code=429,
@@ -117,8 +122,8 @@ def _gate(uid: str, raw: str) -> tuple[JSONResponse | None, str]:
     return None, result
 
 
-def _count_use(uid: str) -> None:
-    usage.record(uid)
+async def _count_use(uid: str) -> None:
+    await asyncio.to_thread(usage.record, uid)
 
 
 def _event(obj: dict) -> str:
@@ -150,7 +155,7 @@ async def _stream_answer(
         yield _event({"type": "error", "message": "no response from llm"})
         return
 
-    _count_use(uid)
+    await _count_use(uid)
     yield _event({"type": "done"})
 
 
@@ -158,13 +163,13 @@ async def _stream_answer(
 @limiter.limit(RATE_LIMIT)
 async def ask_stream(request: Request, body: QueryRequest, user=Depends(verify_token)):
     uid = user["uid"]
-    error, question = _gate(uid, body.question)
+    error, question = await _gate(uid, body.question)
     if error:
         return error
 
     try:
         history = _clean_history(body.history)
-        hits = vectors.search(encode(_search_text(question, history)))
+        hits = await asyncio.to_thread(_retrieve, _search_text(question, history))
     except Exception:
         logger.error("error in /ask/stream", exc_info=True)
         return JSONResponse(status_code=500, content={"error": "internal error"})
