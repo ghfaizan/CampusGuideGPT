@@ -1,8 +1,8 @@
 import { useCallback, useState } from "react"
 import type { User } from "firebase/auth"
-import { ApiError, ask } from "../lib/api"
+import { ApiError, askStream } from "../lib/api"
 import { appendTurn, createConversation, getConversation } from "../lib/conversations"
-import type { ChatMessage, Conversation } from "../types/chat"
+import type { ChatMessage, Conversation, Source } from "../types/chat"
 
 function makeMessage(msg: Omit<ChatMessage, "id" | "ts">): ChatMessage {
   return { id: crypto.randomUUID(), ts: Date.now(), ...msg }
@@ -63,10 +63,21 @@ export function useChat(user: User): ChatController {
 
       try {
         const token = await user.getIdToken()
-        const { answer, sources } = await ask(question, token)
+        let answer = ""
+        let sources: Source[] = []
+        await askStream(question, token, {
+          onSources: (s) => {
+            sources = s
+          },
+          onToken: (text) => {
+            answer += text
+            const content = answer
+            patchLast((m) => ({ ...m, content }))
+          },
+        })
         const answerMsg: ChatMessage = {
           ...pending,
-          content: answer,
+          content: answer.trim() ? answer : "no answer returned.",
           sources,
           status: "complete",
         }

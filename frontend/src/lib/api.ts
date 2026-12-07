@@ -2,6 +2,9 @@ import type { Source } from "../types/chat"
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000"
 
+const SERVER_ERROR = "something went wrong on our end. try again."
+const OFFLINE_ERROR = "can't reach the server. is the backend running?"
+
 /** Non-2xx response from /ask, or a network failure (status 0). */
 export class ApiError extends Error {
   status: number
@@ -12,10 +15,16 @@ export class ApiError extends Error {
   }
 }
 
-export interface AskResult {
-  answer: string
-  sources: Source[]
+export interface StreamHandlers {
+  onSources: (sources: Source[]) => void
+  onToken: (text: string) => void
 }
+
+type StreamEvent =
+  | { type: "sources"; sources: Source[] }
+  | { type: "token"; text: string }
+  | { type: "done" }
+  | { type: "error"; message: string }
 
 function isAbort(err: unknown): boolean {
   return err instanceof Error && err.name === "AbortError"
@@ -40,15 +49,58 @@ function toSources(raw: unknown): Source[] {
   })
 }
 
-/**
- * POST /ask and return the full answer. The backend is non-streaming — this
- * resolves once when the answer is ready. `signal` lets a caller abort (e.g. on
- * navigation); an abort rejects with an AbortError, not an ApiError.
- */
-export async function ask(question: string, token: string, signal?: AbortSignal): Promise<AskResult> {
+async function failureFrom(res: Response): Promise<ApiError> {
+  let data: unknown = null
+  try {
+    data = await res.json()
+  } catch {
+    // non-JSON body
+  }
+  const message =
+    readError(data) ??
+    (res.status === 429
+      ? "too many requests. please slow down or come back tomorrow."
+      : res.status >= 500
+        ? SERVER_ERROR
+        : "request failed")
+  return new ApiError(res.status, message)
+}
+
+function parseEvent(line: string): StreamEvent | null {
+  let raw: unknown
+  try {
+    raw = JSON.parse(line)
+  } catch {
+    return null
+  }
+  if (!raw || typeof raw !== "object") return null
+  const o = raw as Record<string, unknown>
+  switch (o.type) {
+    case "sources":
+      return { type: "sources", sources: toSources(o.sources) }
+    case "token":
+      return typeof o.text === "string" ? { type: "token", text: o.text } : null
+    case "done":
+      return { type: "done" }
+    case "error":
+      return {
+        type: "error",
+        message: typeof o.message === "string" && o.message.trim() ? o.message : SERVER_ERROR,
+      }
+    default:
+      return null
+  }
+}
+
+export async function askStream(
+  question: string,
+  token: string,
+  handlers: StreamHandlers,
+  signal?: AbortSignal,
+): Promise<void> {
   let res: Response
   try {
-    res = await fetch(`${API_URL}/ask`, {
+    res = await fetch(`${API_URL}/ask/stream`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -59,30 +111,39 @@ export async function ask(question: string, token: string, signal?: AbortSignal)
     })
   } catch (err) {
     if (isAbort(err)) throw err
-    throw new ApiError(0, "can't reach the server. is the backend running?")
+    throw new ApiError(0, OFFLINE_ERROR)
   }
 
-  let data: unknown = null
-  try {
-    data = await res.json()
-  } catch {
-    // non-JSON body — handled below
+  if (!res.ok) throw await failureFrom(res)
+  if (!res.body) throw new ApiError(0, SERVER_ERROR)
+
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+  let buffer = ""
+
+  for (;;) {
+    let chunk: ReadableStreamReadResult<string>
+    try {
+      chunk = await reader.read()
+    } catch (err) {
+      if (isAbort(err)) throw err
+      throw new ApiError(0, "the connection dropped. try again.")
+    }
+    if (chunk.done) break
+
+    buffer += chunk.value
+    const lines = buffer.split("\n")
+    buffer = lines.pop() ?? "" // keep partial line
+
+    for (const line of lines) {
+      if (!line.trim()) continue
+      const event = parseEvent(line)
+      if (!event) continue
+      if (event.type === "sources") handlers.onSources(event.sources)
+      else if (event.type === "token") handlers.onToken(event.text)
+      else if (event.type === "error") throw new ApiError(500, event.message)
+      else return
+    }
   }
 
-  if (!res.ok) {
-    const message =
-      readError(data) ??
-      (res.status === 429
-        ? "too many requests. please slow down or come back tomorrow."
-        : res.status >= 500
-          ? "something went wrong on our end. try again."
-          : "request failed")
-    throw new ApiError(res.status, message)
-  }
-
-  const obj = (data ?? {}) as Record<string, unknown>
-  return {
-    answer: typeof obj.answer === "string" && obj.answer.trim() ? obj.answer : "no answer returned.",
-    sources: toSources(obj.sources),
-  }
+  throw new ApiError(0, "the answer was cut off. try again.")
 }
