@@ -19,7 +19,7 @@ TOP_K       = 3
 NAMESPACE   = "ns1"
 MAX_TOKENS  = 2048
 
-RATE_LIMIT   = "10/minute"
+RATE_LIMIT   = os.getenv("RATE_LIMIT", "60/minute")
 DAILY_LIMIT  = int(os.getenv("DAILY_LIMIT", "100"))
 STATS_SECRET = os.getenv("STATS_SECRET", "")
 
