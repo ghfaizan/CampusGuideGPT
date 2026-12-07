@@ -21,6 +21,7 @@ MAX_TOKENS  = 2048
 
 RATE_LIMIT   = os.getenv("RATE_LIMIT", "60/minute")
 IO_THREADS   = int(os.getenv("IO_THREADS", "32"))
+LLM_SLOTS    = int(os.getenv("LLM_SLOTS", "10"))
 DAILY_LIMIT  = int(os.getenv("DAILY_LIMIT", "100"))
 STATS_SECRET = os.getenv("STATS_SECRET", "")
 
