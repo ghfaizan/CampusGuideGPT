@@ -1,16 +1,16 @@
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react"
 import { cn } from "../../lib/cn"
-import { Spinner } from "../ui/Spinner"
-import { ArrowUpIcon } from "../ui/icons"
+import { ArrowUpIcon, StopIcon } from "../ui/icons"
 
 const MAX_LENGTH = 500
 
 interface ComposerProps {
   onSend: (text: string) => void
+  onStop: () => void
   isSending: boolean
 }
 
-export function Composer({ onSend, isSending }: ComposerProps) {
+export function Composer({ onSend, onStop, isSending }: ComposerProps) {
   const [value, setValue] = useState("")
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const labelId = useId()
@@ -65,17 +65,17 @@ export function Composer({ onSend, isSending }: ComposerProps) {
         />
         <button
           type="button"
-          onClick={submit}
-          disabled={!canSend}
-          aria-label={isSending ? "Sending" : "Send message"}
+          onClick={isSending ? onStop : submit}
+          disabled={!isSending && !canSend}
+          aria-label={isSending ? "Stop answer" : "Send message"}
           className={cn(
             "flex size-9 shrink-0 items-center justify-center rounded-full transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-            canSend
+            isSending || canSend
               ? "bg-fg text-canvas hover:opacity-90"
               : "bg-fg/10 text-faint",
           )}
         >
-          {isSending ? <Spinner className="size-4" /> : <ArrowUpIcon />}
+          {isSending ? <StopIcon /> : <ArrowUpIcon />}
         </button>
       </div>
 

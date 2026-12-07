@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import type { User } from "firebase/auth"
 import { ApiError, askStream } from "../lib/api"
 import { appendTurn, createConversation, getConversation } from "../lib/conversations"
@@ -13,6 +13,7 @@ export interface ChatController {
   activeId: string | null
   isSending: boolean
   sendMessage: (text: string) => Promise<void>
+  stop: () => void
   openConversation: (conversation: Conversation) => void
   newChat: () => void
 }
@@ -21,6 +22,12 @@ export function useChat(user: User): ChatController {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [isSending, setIsSending] = useState(false)
+  const abortRef = useRef<AbortController | null>(null)
+
+  // cancel on unmount
+  useEffect(() => () => abortRef.current?.abort(), [])
+
+  const stop = useCallback(() => abortRef.current?.abort(), [])
 
   const patchLast = useCallback((patch: (m: ChatMessage) => ChatMessage) => {
     setMessages((prev) => {
@@ -61,28 +68,14 @@ export function useChat(user: User): ChatController {
       setMessages((prev) => [...prev, userMsg, pending])
       setIsSending(true)
 
-      try {
-        const token = await user.getIdToken()
-        let answer = ""
-        let sources: Source[] = []
-        await askStream(question, token, {
-          onSources: (s) => {
-            sources = s
-          },
-          onToken: (text) => {
-            answer += text
-            const content = answer
-            patchLast((m) => ({ ...m, content }))
-          },
-        })
-        const answerMsg: ChatMessage = {
-          ...pending,
-          content: answer.trim() ? answer : "no answer returned.",
-          sources,
-          status: "complete",
-        }
-        patchLast(() => answerMsg)
+      const controller = new AbortController()
+      abortRef.current = controller
+      let answer = ""
+      let sources: Source[] = []
 
+      const finish = async (content: string) => {
+        const answerMsg: ChatMessage = { ...pending, content, sources, status: "complete" }
+        patchLast(() => answerMsg)
         try {
           let convId = activeId
           if (!convId) {
@@ -93,18 +86,43 @@ export function useChat(user: User): ChatController {
         } catch (saveErr) {
           console.error("failed to save chat", saveErr)
         }
+      }
+
+      try {
+        const token = await user.getIdToken()
+        await askStream(
+          question,
+          token,
+          {
+            onSources: (s) => {
+              sources = s
+            },
+            onToken: (text) => {
+              answer += text
+              const content = answer
+              patchLast((m) => ({ ...m, content }))
+            },
+          },
+          controller.signal,
+        )
+        await finish(answer.trim() ? answer : "no answer returned.")
       } catch (err) {
+        if (controller.signal.aborted) {
+          await finish(answer.trim() ? answer : "stopped.")
+          return
+        }
         const message =
           err instanceof ApiError
             ? err.message
             : "can't reach the server. is the backend running?"
         patchLast((m) => ({ ...m, content: message, status: "error" }))
       } finally {
+        abortRef.current = null
         setIsSending(false)
       }
     },
     [isSending, activeId, user, patchLast],
   )
 
-  return { messages, activeId, isSending, sendMessage, openConversation, newChat }
+  return { messages, activeId, isSending, sendMessage, stop, openConversation, newChat }
 }

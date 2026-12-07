@@ -70,6 +70,14 @@ export function ArrowUpIcon(props: SVGProps<SVGSVGElement>) {
   )
 }
 
+export function StopIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} width={14} height={14} {...props}>
+      <rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" />
+    </svg>
+  )
+}
+
 export function ChevronRightIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...base} width={14} height={14} {...props}>

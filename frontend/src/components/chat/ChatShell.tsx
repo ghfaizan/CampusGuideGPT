@@ -23,7 +23,7 @@ interface ChatShellProps {
 
 export function ChatShell({ user, onSignIn }: ChatShellProps) {
   const conversations = useConversations(user.uid)
-  const { messages, activeId, isSending, sendMessage, openConversation, newChat } = useChat(user)
+  const { messages, activeId, isSending, sendMessage, stop, openConversation, newChat } = useChat(user)
 
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const [sidebarOpen, setSidebarOpen] = useState(false) // closed by default
@@ -118,14 +118,14 @@ export function ChatShell({ user, onSignIn }: ChatShellProps) {
           <div className="flex flex-1 flex-col items-center justify-center gap-7 overflow-y-auto px-4">
             <EmptyState name={user.displayName?.trim().split(/\s+/)[0]} />
             <div className="flex w-full flex-col gap-1">
-              <Composer onSend={sendMessage} isSending={isSending} />
+              <Composer onSend={sendMessage} onStop={stop} isSending={isSending} />
               <StarterQuestions isDisabled={isSending} onPick={(q) => void sendMessage(q)} />
             </div>
           </div>
         ) : (
           <>
             <MessageList messages={messages} />
-            <Composer onSend={sendMessage} isSending={isSending} />
+            <Composer onSend={sendMessage} onStop={stop} isSending={isSending} />
           </>
         )}
       </div>
