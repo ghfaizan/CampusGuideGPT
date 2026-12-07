@@ -26,11 +26,11 @@ Open the URL Vite prints (http://localhost:5173 by default).
     │   └── auth/        Login, VerifyEmail
     ├── hooks/           useAuth, useChat, useConversations, useTheme,
     │                    useMediaQuery, useAutoScroll, useFocusTrap
-    ├── lib/             cn, firebase, api (/ask), conversations (Firestore)
+    ├── lib/             cn, firebase, api (/ask/stream), conversations (Firestore)
     ├── types/           chat
     ├── routes/          NotFound
     └── styles/          globals.css — design tokens + Tailwind
 
 Chat history is persisted per user in Firestore under
-`users/{uid}/conversations/{id}`. The `/ask` backend is non-streaming; the
-composer awaits the full answer behind a typing indicator.
+`users/{uid}/conversations/{id}`. Answers stream from `/ask/stream`
+token by token; a typing indicator shows until the first token arrives.

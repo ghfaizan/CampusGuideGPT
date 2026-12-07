@@ -89,7 +89,7 @@ account in Firestore, so you can reopen an old chat and keep going.
     │   └── utils/
     │       ├── prompt_builder.py    # builds the prompt with context
     │       ├── sanitizer.py         # blocks prompt injection attacks
-    │       ├── firebase_auth.py     # verifies the Firebase ID token on /ask
+    │       ├── firebase_auth.py     # verifies the Firebase ID token on /ask/stream
     │       └── rate_tracker.py      # global daily usage counter
     └── frontend/
         ├── index.html
@@ -99,7 +99,7 @@ account in Firestore, so you can reopen an old chat and keep going.
             ├── main.tsx             # entry point, router setup
             ├── lib/
             │   ├── firebase.ts      # firebase init (auth + firestore)
-            │   ├── api.ts           # calls POST /ask
+            │   ├── api.ts           # streams POST /ask/stream
             │   └── conversations.ts # saves / loads chats in firestore
             ├── hooks/               # useAuth, useChat, useConversations, useTheme, …
             ├── components/
@@ -190,15 +190,24 @@ open http://localhost:5173
 |---|---|---|---|
 | /health | GET | none | server status check |
 | /stats | GET | secret key | daily usage stats |
-| /ask | POST | Firebase ID token | ask a question |
+| /ask/stream | POST | Firebase ID token | ask a question, answer streams back |
 
 **ask a question:** (the token comes from the signed-in frontend user)
 
-    POST /ask
+    POST /ask/stream
     Content-Type: application/json
     Authorization: Bearer <firebase-id-token>
 
     { "question": "how do I register in Wernigerode?" }
+
+the response is one JSON object per line, sent as the answer is generated:
+
+    {"type": "sources", "sources": [...]}
+    {"type": "token", "text": "You can"}
+    {"type": "token", "text": " register at..."}
+    {"type": "done"}
+
+if something fails mid-answer you get `{"type": "error", "message": "..."}` instead of `done`.
 
 **check stats:**
 

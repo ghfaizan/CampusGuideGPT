@@ -106,37 +106,6 @@ def _count_use(uid: str) -> None:
     _user_usage[uid] = _user_usage.get(uid, 0) + 1
 
 
-@app.post("/ask")
-@limiter.limit(RATE_LIMIT)
-async def ask(request: Request, body: QueryRequest, user=Depends(verify_token)):
-    uid = user["uid"]
-    error, question = _gate(uid, body.question)
-    if error:
-        return error
-
-    try:
-        vector = encode(question)
-        hits   = vectors.search(vector)
-
-        if not hits:
-            logger.info("declined (no knowledge base match): %s", question[:80])
-            return {"answer": DECLINE, "sources": []}
-
-        prompt = build_prompt(question, hits)
-        answer = llm.complete(prompt)
-
-        if not answer:
-            return JSONResponse(status_code=500, content={"error": "no response from llm"})
-
-        _count_use(uid)
-        return {"answer": answer, "sources": hits}
-
-    except Exception:
-        # don't leak internal detail to the client
-        logger.error("error in /ask", exc_info=True)
-        return JSONResponse(status_code=500, content={"error": "internal error"})
-
-
 def _event(obj: dict) -> str:
     return json.dumps(obj) + "\n"
 

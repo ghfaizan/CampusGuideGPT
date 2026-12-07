@@ -5,7 +5,7 @@ const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000"
 const SERVER_ERROR = "something went wrong on our end. try again."
 const OFFLINE_ERROR = "can't reach the server. is the backend running?"
 
-/** Non-2xx response from /ask, or a network failure (status 0). */
+/** Non-2xx response from /ask/stream, or a network failure (status 0). */
 export class ApiError extends Error {
   status: number
   constructor(status: number, message: string) {
