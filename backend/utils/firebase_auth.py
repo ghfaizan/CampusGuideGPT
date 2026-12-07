@@ -45,7 +45,8 @@ def verify_token(request: Request):
     except Exception:
         raise HTTPException(status_code=401, detail="invalid or expired token")
 
-    if not decoded.get("email_verified", False):
+    is_guest = decoded.get("firebase", {}).get("sign_in_provider") == "anonymous"
+    if not is_guest and not decoded.get("email_verified", False):
         raise HTTPException(status_code=403, detail="email not verified")
 
     return decoded
