@@ -38,7 +38,11 @@ function friendlyError(code: string): string {
   }
 }
 
-export function Login() {
+interface LoginProps {
+  onContinueAsGuest: () => void
+}
+
+export function Login({ onContinueAsGuest }: LoginProps) {
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
   const [isHHStudent, setIsHHStudent] = useState("")
@@ -227,6 +231,14 @@ export function Login() {
           <span className="font-medium text-fg">{isSignup ? "Sign in" : "Sign up"}</span>
         </button>
       </form>
+
+      <button
+        type="button"
+        onClick={onContinueAsGuest}
+        className="mt-5 min-h-11 rounded px-3 text-[13px] text-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      >
+        Continue as guest
+      </button>
     </div>
   )
 }

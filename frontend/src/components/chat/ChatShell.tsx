@@ -17,9 +17,10 @@ const DESKTOP_QUERY = "(min-width: 768px)"
 
 interface ChatShellProps {
   user: User
+  onSignIn: () => void
 }
 
-export function ChatShell({ user }: ChatShellProps) {
+export function ChatShell({ user, onSignIn }: ChatShellProps) {
   const conversations = useConversations(user.uid)
   const { messages, activeId, isSending, sendMessage, openConversation, newChat } = useChat(user)
 
@@ -107,6 +108,8 @@ export function ChatShell({ user }: ChatShellProps) {
           sidebarOpen={sidebarOpen}
           onToggleSidebar={() => setSidebarOpen((v) => !v)}
           onNewChat={handleNew}
+          isGuest={user.isAnonymous}
+          onSignIn={onSignIn}
           onSignOut={() => void signOut(auth)}
         />
 
