@@ -17,6 +17,7 @@ from config.settings import RATE_LIMIT, DAILY_LIMIT, ALLOWED_ORIGINS, STATS_SECR
 from services.embedding import encode
 from services.vector_db import VectorService
 from services.llm_service import LLMService, LLMBusy
+from services.answer_cache import AnswerCache
 from services import usage
 from utils.prompt_builder import build_messages
 from utils.sanitizer import sanitize, has_injection
@@ -50,6 +51,7 @@ app.add_middleware(
 
 vectors = VectorService()
 llm     = LLMService()
+answers = AnswerCache(ttl_seconds=3600, max_items=200)
 
 USER_DAILY_LIMIT = 20
 
@@ -152,10 +154,10 @@ async def _stream_answer(
         yield _event({"type": "done"})
         return
 
-    got_text = False
+    parts: list[str] = []
     try:
         async for piece in llm.stream(build_messages(question, hits, history)):
-            got_text = True
+            parts.append(piece)
             yield _event({"type": "token", "text": piece})
     except LLMBusy:
         yield _event({"type": "error", "message": BUSY})
@@ -165,12 +167,29 @@ async def _stream_answer(
         yield _event({"type": "error", "message": "something went wrong on our end. try again."})
         return
 
-    if not got_text:
+    if not parts:
         yield _event({"type": "error", "message": "no response from llm"})
         return
 
+    if not history:
+        answers.put(question, "".join(parts), hits)
     await _count_use(uid)
     yield _event({"type": "done"})
+
+
+async def _stream_cached(uid: str, answer: str, sources: list[dict]) -> AsyncIterator[str]:
+    yield _event({"type": "sources", "sources": sources})
+    yield _event({"type": "token", "text": answer})
+    await _count_use(uid)
+    yield _event({"type": "done"})
+
+
+def _ndjson(events: AsyncIterator[str]) -> StreamingResponse:
+    return StreamingResponse(
+        events,
+        media_type="application/x-ndjson",
+        headers={"Cache-Control": "no-cache"},
+    )
 
 
 @app.post("/ask/stream")
@@ -181,15 +200,16 @@ async def ask_stream(request: Request, body: QueryRequest, user=Depends(verify_t
     if error:
         return error
 
+    history = _clean_history(body.history)
+    if not history:
+        cached = answers.get(question)
+        if cached:
+            return _ndjson(_stream_cached(uid, *cached))
+
     try:
-        history = _clean_history(body.history)
         hits = await asyncio.to_thread(_retrieve, _search_text(question, history))
     except Exception:
         logger.error("error in /ask/stream", exc_info=True)
         return JSONResponse(status_code=500, content={"error": "internal error"})
 
-    return StreamingResponse(
-        _stream_answer(uid, question, hits, history),
-        media_type="application/x-ndjson",
-        headers={"Cache-Control": "no-cache"},
-    )
+    return _ndjson(_stream_answer(uid, question, hits, history))
