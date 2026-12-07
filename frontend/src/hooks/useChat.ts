@@ -1,8 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { User } from "firebase/auth"
-import { ApiError, askStream } from "../lib/api"
+import { ApiError, askStream, type HistoryTurn } from "../lib/api"
 import { appendTurn, createConversation, getConversation } from "../lib/conversations"
 import type { ChatMessage, Conversation, Source } from "../types/chat"
+
+const HISTORY_MESSAGES = 6
+const HISTORY_CHARS = 1500
+
+function toHistory(messages: ChatMessage[]): HistoryTurn[] {
+  return messages
+    .filter((m) => m.status !== "error" && m.status !== "pending" && m.content.trim())
+    .slice(-HISTORY_MESSAGES)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, HISTORY_CHARS) }))
+}
 
 function makeMessage(msg: Omit<ChatMessage, "id" | "ts">): ChatMessage {
   return { id: crypto.randomUUID(), ts: Date.now(), ...msg }
@@ -63,6 +73,7 @@ export function useChat(user: User): ChatController {
       const question = text.trim()
       if (!question || isSending) return
 
+      const history = toHistory(messages)
       const userMsg = makeMessage({ role: "user", content: question, status: "complete" })
       const pending = makeMessage({ role: "assistant", content: "", status: "pending" })
       setMessages((prev) => [...prev, userMsg, pending])
@@ -92,6 +103,7 @@ export function useChat(user: User): ChatController {
         const token = await user.getIdToken()
         await askStream(
           question,
+          history,
           token,
           {
             onSources: (s) => {
@@ -121,7 +133,7 @@ export function useChat(user: User): ChatController {
         setIsSending(false)
       }
     },
-    [isSending, activeId, user, patchLast],
+    [isSending, activeId, user, patchLast, messages],
   )
 
   return { messages, activeId, isSending, sendMessage, stop, openConversation, newChat }

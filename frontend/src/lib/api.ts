@@ -1,4 +1,4 @@
-import type { Source } from "../types/chat"
+import type { Role, Source } from "../types/chat"
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000"
 
@@ -13,6 +13,11 @@ export class ApiError extends Error {
     this.name = "ApiError"
     this.status = status
   }
+}
+
+export interface HistoryTurn {
+  role: Role
+  content: string
 }
 
 export interface StreamHandlers {
@@ -94,6 +99,7 @@ function parseEvent(line: string): StreamEvent | null {
 
 export async function askStream(
   question: string,
+  history: HistoryTurn[],
   token: string,
   handlers: StreamHandlers,
   signal?: AbortSignal,
@@ -106,7 +112,7 @@ export async function askStream(
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, history }),
       signal,
     })
   } catch (err) {

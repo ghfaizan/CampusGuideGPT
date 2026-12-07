@@ -1,21 +1,22 @@
 import logging
 import json
 from collections.abc import AsyncIterator
+from typing import Literal
 from fastapi import FastAPI, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from config.settings import RATE_LIMIT, DAILY_LIMIT, ALLOWED_ORIGINS, STATS_SECRET
 from services.embedding import encode
 from services.vector_db import VectorService
 from services.llm_service import LLMService
 from services import usage
-from utils.prompt_builder import build_prompt
-from utils.sanitizer import sanitize
+from utils.prompt_builder import build_messages
+from utils.sanitizer import sanitize, has_injection
 from utils.firebase_auth import verify_token
 
 logging.basicConfig(
@@ -43,8 +44,28 @@ llm     = LLMService()
 USER_DAILY_LIMIT = 20
 
 
+class Turn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=2000)
+
+
 class QueryRequest(BaseModel):
     question: str
+    history: list[Turn] = Field(default_factory=list, max_length=6)
+
+
+def _clean_history(history: list[Turn]) -> list[dict]:
+    # drop injected turns
+    return [
+        {"role": t.role, "content": t.content}
+        for t in history
+        if t.content.strip() and not has_injection(t.content)
+    ]
+
+
+def _search_text(question: str, history: list[dict]) -> str:
+    last_user = next((t["content"] for t in reversed(history) if t["role"] == "user"), "")
+    return f"{last_user}\n{question}" if last_user else question
 
 
 @app.get("/health")
@@ -104,7 +125,9 @@ def _event(obj: dict) -> str:
     return json.dumps(obj) + "\n"
 
 
-async def _stream_answer(uid: str, question: str, hits: list[dict]) -> AsyncIterator[str]:
+async def _stream_answer(
+    uid: str, question: str, hits: list[dict], history: list[dict]
+) -> AsyncIterator[str]:
     yield _event({"type": "sources", "sources": hits})
 
     if not hits:
@@ -115,7 +138,7 @@ async def _stream_answer(uid: str, question: str, hits: list[dict]) -> AsyncIter
 
     got_text = False
     try:
-        async for piece in llm.stream(build_prompt(question, hits)):
+        async for piece in llm.stream(build_messages(question, hits, history)):
             got_text = True
             yield _event({"type": "token", "text": piece})
     except Exception:
@@ -140,13 +163,14 @@ async def ask_stream(request: Request, body: QueryRequest, user=Depends(verify_t
         return error
 
     try:
-        hits = vectors.search(encode(question))
+        history = _clean_history(body.history)
+        hits = vectors.search(encode(_search_text(question, history)))
     except Exception:
         logger.error("error in /ask/stream", exc_info=True)
         return JSONResponse(status_code=500, content={"error": "internal error"})
 
     return StreamingResponse(
-        _stream_answer(uid, question, hits),
+        _stream_answer(uid, question, hits, history),
         media_type="application/x-ndjson",
         headers={"Cache-Control": "no-cache"},
     )

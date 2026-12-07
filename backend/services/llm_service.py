@@ -14,10 +14,10 @@ class LLMService:
             "Content-Type": "application/json",
         }
 
-    async def stream(self, prompt: str) -> AsyncIterator[str]:
+    async def stream(self, messages: list[dict]) -> AsyncIterator[str]:
         payload = {
             "model": GROQ_MODEL,
-            "messages": [{"role": "user", "content": prompt}],
+            "messages": messages,
             "max_tokens": MAX_TOKENS,
             "temperature": 0.2,
             "stream": True,

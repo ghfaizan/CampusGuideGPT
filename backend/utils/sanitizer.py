@@ -42,6 +42,11 @@ BLOCKED_PATTERNS = [
     "prompt injection",
 ]
 
+def has_injection(text: str) -> bool:
+    lower = text.lower()
+    return any(pattern in lower for pattern in BLOCKED_PATTERNS)
+
+
 def sanitize(text: str) -> tuple[bool, str]:
     text = text.strip()
 
@@ -51,10 +56,8 @@ def sanitize(text: str) -> tuple[bool, str]:
     if len(text) > MAX_LENGTH:
         return False, f"question too long. max {MAX_LENGTH} characters."
 
-    lower = text.lower()
-    for pattern in BLOCKED_PATTERNS:
-        if pattern in lower:
-            logger.warning("blocked injection attempt: %s", text[:50])
-            return False, "that question can't be processed."
+    if has_injection(text):
+        logger.warning("blocked injection attempt: %s", text[:50])
+        return False, "that question can't be processed."
 
     return True, text
