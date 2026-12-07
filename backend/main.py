@@ -1,5 +1,7 @@
 import asyncio
 import logging
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
 import json
 from collections.abc import AsyncIterator
 from typing import Literal
@@ -11,7 +13,7 @@ from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 from pydantic import BaseModel, Field
 
-from config.settings import RATE_LIMIT, DAILY_LIMIT, ALLOWED_ORIGINS, STATS_SECRET
+from config.settings import RATE_LIMIT, DAILY_LIMIT, ALLOWED_ORIGINS, STATS_SECRET, IO_THREADS
 from services.embedding import encode
 from services.vector_db import VectorService
 from services.llm_service import LLMService, LLMBusy
@@ -28,7 +30,14 @@ logger = logging.getLogger(__name__)
 
 limiter = Limiter(key_func=get_remote_address)
 
-app = FastAPI(title="CampusGuideGPT API")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # io waits, not cpu
+    asyncio.get_running_loop().set_default_executor(ThreadPoolExecutor(max_workers=IO_THREADS))
+    yield
+
+
+app = FastAPI(title="CampusGuideGPT API", lifespan=lifespan)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
