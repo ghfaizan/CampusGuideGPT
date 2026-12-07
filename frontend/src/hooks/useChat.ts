@@ -4,6 +4,7 @@ import { ApiError, askStream, type HistoryTurn } from "../lib/api"
 import { appendTurn, createConversation, getConversation } from "../lib/conversations"
 import type { ChatMessage, Conversation, Source } from "../types/chat"
 
+const BUSY_RETRY_MS = 3000
 const HISTORY_MESSAGES = 6
 const HISTORY_CHARS = 1500
 
@@ -12,6 +13,20 @@ function toHistory(messages: ChatMessage[]): HistoryTurn[] {
     .filter((m) => m.status !== "error" && m.status !== "pending" && m.content.trim())
     .slice(-HISTORY_MESSAGES)
     .map((m) => ({ role: m.role, content: m.content.slice(0, HISTORY_CHARS) }))
+}
+
+function wait(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(resolve, ms)
+    signal.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer)
+        reject(new DOMException("aborted", "AbortError"))
+      },
+      { once: true },
+    )
+  })
 }
 
 function makeMessage(msg: Omit<ChatMessage, "id" | "ts">): ChatMessage {
@@ -101,22 +116,31 @@ export function useChat(user: User): ChatController {
 
       try {
         const token = await user.getIdToken()
-        await askStream(
-          question,
-          history,
-          token,
-          {
-            onSources: (s) => {
-              sources = s
+        const run = () =>
+          askStream(
+            question,
+            history,
+            token,
+            {
+              onSources: (s) => {
+                sources = s
+              },
+              onToken: (text) => {
+                answer += text
+                const content = answer
+                patchLast((m) => ({ ...m, content }))
+              },
             },
-            onToken: (text) => {
-              answer += text
-              const content = answer
-              patchLast((m) => ({ ...m, content }))
-            },
-          },
-          controller.signal,
-        )
+            controller.signal,
+          )
+        try {
+          await run()
+        } catch (err) {
+          // retry once if busy
+          if (!(err instanceof ApiError && err.status === 503 && !answer)) throw err
+          await wait(BUSY_RETRY_MS, controller.signal)
+          await run()
+        }
         await finish(answer.trim() ? answer : "no answer returned.")
       } catch (err) {
         if (controller.signal.aborted) {

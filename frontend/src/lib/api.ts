@@ -29,7 +29,7 @@ type StreamEvent =
   | { type: "sources"; sources: Source[] }
   | { type: "token"; text: string }
   | { type: "done" }
-  | { type: "error"; message: string }
+  | { type: "error"; message: string; isBusy: boolean }
 
 function isAbort(err: unknown): boolean {
   return err instanceof Error && err.name === "AbortError"
@@ -91,6 +91,7 @@ function parseEvent(line: string): StreamEvent | null {
       return {
         type: "error",
         message: typeof o.message === "string" && o.message.trim() ? o.message : SERVER_ERROR,
+        isBusy: o.code === "busy",
       }
     default:
       return null
@@ -146,7 +147,7 @@ export async function askStream(
       if (!event) continue
       if (event.type === "sources") handlers.onSources(event.sources)
       else if (event.type === "token") handlers.onToken(event.text)
-      else if (event.type === "error") throw new ApiError(500, event.message)
+      else if (event.type === "error") throw new ApiError(event.isBusy ? 503 : 500, event.message)
       else return
     }
   }

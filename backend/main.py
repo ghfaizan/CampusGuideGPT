@@ -160,7 +160,7 @@ async def _stream_answer(
             parts.append(piece)
             yield _event({"type": "token", "text": piece})
     except LLMBusy:
-        yield _event({"type": "error", "message": BUSY})
+        yield _event({"type": "error", "message": BUSY, "code": "busy"})
         return
     except Exception:
         logger.error("error in /ask/stream", exc_info=True)
