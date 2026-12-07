@@ -1,5 +1,4 @@
 import logging
-import fcntl
 import json
 from collections.abc import AsyncIterator
 from fastapi import FastAPI, Request, Depends
@@ -14,8 +13,8 @@ from config.settings import RATE_LIMIT, DAILY_LIMIT, ALLOWED_ORIGINS, STATS_SECR
 from services.embedding import encode
 from services.vector_db import VectorService
 from services.llm_service import LLMService
+from services import usage
 from utils.prompt_builder import build_prompt
-from utils.rate_tracker import is_limit_reached, increment, _load
 from utils.sanitizer import sanitize
 from utils.firebase_auth import verify_token
 
@@ -42,7 +41,6 @@ vectors = VectorService()
 llm     = LLMService()
 
 USER_DAILY_LIMIT = 20
-_user_usage = {}
 
 
 class QueryRequest(BaseModel):
@@ -60,16 +58,12 @@ async def health(request: Request):
 async def stats(request: Request, secret: str = ""):
     if secret != STATS_SECRET:
         return JSONResponse(status_code=403, content={"error": "forbidden"})
-    with open("usage_counter.json", "a+") as f:
-        fcntl.flock(f, fcntl.LOCK_SH)
-        f.seek(0)
-        data = _load(f)
-        fcntl.flock(f, fcntl.LOCK_UN)
+    total = usage.total_today()
     return {
-        "date":           data["date"],
-        "requests_today": data["count"],
+        "date":           usage.today(),
+        "requests_today": total,
         "daily_limit":    DAILY_LIMIT,
-        "remaining":      max(0, DAILY_LIMIT - data["count"]),
+        "remaining":      max(0, DAILY_LIMIT - total),
     }
 
 
@@ -81,17 +75,18 @@ DECLINE = (
 
 
 def _gate(uid: str, raw: str) -> tuple[JSONResponse | None, str]:
-    if _user_usage.get(uid, 0) >= USER_DAILY_LIMIT:
+    is_valid, result = sanitize(raw)
+    if not is_valid:
+        return JSONResponse(status_code=400, content={"error": result}), ""
+
+    total, mine = usage.counts(uid)
+    if mine >= USER_DAILY_LIMIT:
         return JSONResponse(
             status_code=429,
             content={"error": f"you've hit your daily limit of {USER_DAILY_LIMIT} questions."}
         ), ""
 
-    is_valid, result = sanitize(raw)
-    if not is_valid:
-        return JSONResponse(status_code=400, content={"error": result}), ""
-
-    if is_limit_reached(DAILY_LIMIT):
+    if total >= DAILY_LIMIT:
         logger.warning("daily limit reached")
         return JSONResponse(
             status_code=429,
@@ -102,8 +97,7 @@ def _gate(uid: str, raw: str) -> tuple[JSONResponse | None, str]:
 
 
 def _count_use(uid: str) -> None:
-    increment()
-    _user_usage[uid] = _user_usage.get(uid, 0) + 1
+    usage.record(uid)
 
 
 def _event(obj: dict) -> str:

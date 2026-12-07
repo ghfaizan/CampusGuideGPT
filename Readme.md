@@ -85,12 +85,12 @@ account in Firestore, so you can reopen an old chat and keep going.
     │   ├── services/
     │   │   ├── embedding.py         # converts text to vectors
     │   │   ├── vector_db.py         # talks to Pinecone
-    │   │   └── llm_service.py       # talks to Groq API
+    │   │   ├── llm_service.py       # talks to Groq API
+    │   │   └── usage.py             # daily usage caps in Firestore
     │   └── utils/
     │       ├── prompt_builder.py    # builds the prompt with context
     │       ├── sanitizer.py         # blocks prompt injection attacks
-    │       ├── firebase_auth.py     # verifies the Firebase ID token on /ask/stream
-    │       └── rate_tracker.py      # global daily usage counter
+    │       └── firebase_auth.py     # verifies the Firebase ID token on /ask/stream
     └── frontend/
         ├── index.html
         ├── vite.config.ts
