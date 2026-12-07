@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from config.settings import RATE_LIMIT, DAILY_LIMIT, ALLOWED_ORIGINS, STATS_SECRET
 from services.embedding import encode
 from services.vector_db import VectorService
-from services.llm_service import LLMService
+from services.llm_service import LLMService, LLMBusy
 from services import usage
 from utils.prompt_builder import build_messages
 from utils.sanitizer import sanitize, has_injection
@@ -93,6 +93,8 @@ async def stats(request: Request, secret: str = ""):
     }
 
 
+BUSY = "Lots of students are asking right now. Please try again in a few seconds."
+
 DECLINE = (
     "I'm here to help with questions about Hochschule Harz — admissions, "
     "programs, campus life, accommodation, and similar topics. I can't help "
@@ -146,6 +148,9 @@ async def _stream_answer(
         async for piece in llm.stream(build_messages(question, hits, history)):
             got_text = True
             yield _event({"type": "token", "text": piece})
+    except LLMBusy:
+        yield _event({"type": "error", "message": BUSY})
+        return
     except Exception:
         logger.error("error in /ask/stream", exc_info=True)
         yield _event({"type": "error", "message": "something went wrong on our end. try again."})
