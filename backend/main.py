@@ -1,7 +1,8 @@
 import logging
 import fcntl
 import json
-from fastapi import FastAPI, Request, Depends
+import secrets
+from fastapi import FastAPI, Request, Depends, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -56,8 +57,8 @@ async def health(request: Request):
 
 @app.get("/stats")
 @limiter.limit("10/minute")
-async def stats(request: Request, secret: str = ""):
-    if secret != STATS_SECRET:
+async def stats(request: Request, x_stats_secret: str = Header(default="")):
+    if not STATS_SECRET or not secrets.compare_digest(x_stats_secret.encode(), STATS_SECRET.encode()):
         return JSONResponse(status_code=403, content={"error": "forbidden"})
     with open("usage_counter.json", "a+") as f:
         fcntl.flock(f, fcntl.LOCK_SH)

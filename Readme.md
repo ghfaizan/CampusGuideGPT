@@ -202,7 +202,7 @@ open http://localhost:5173
 
 **check stats:**
 
-    GET /stats?secret=your-secret-key
+    curl -H "X-Stats-Secret: your-secret-key" https://<backend-url>/stats
 
 ---
 
