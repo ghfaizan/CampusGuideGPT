@@ -17,7 +17,7 @@ GROQ_MODEL   = "openai/gpt-oss-120b"
 EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 TOP_K       = 3
 NAMESPACE   = "ns1"
-MAX_TOKENS  = 800
+MAX_TOKENS  = 2048
 
 RATE_LIMIT   = os.getenv("RATE_LIMIT", "60/minute")
 DAILY_LIMIT  = int(os.getenv("DAILY_LIMIT", "100"))

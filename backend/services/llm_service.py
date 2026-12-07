@@ -37,7 +37,6 @@ class LLMService:
             "messages": messages,
             "max_tokens": MAX_TOKENS,
             "temperature": 0.2,
-            "reasoning_effort": "low",
             "stream": True,
         }
         async with httpx.AsyncClient(timeout=60) as client:
