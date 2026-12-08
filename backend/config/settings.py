@@ -45,6 +45,7 @@ CACHE_SIZE = _int("CACHE_SIZE", 200)
 
 IO_THREADS   = _int("IO_THREADS", 32)
 STATS_SECRET = os.getenv("STATS_SECRET", "")
+CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "")
 
 ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",")
 
