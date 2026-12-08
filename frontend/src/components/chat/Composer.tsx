@@ -2,7 +2,8 @@ import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "re
 import { cn } from "../../lib/cn"
 import { ArrowUpIcon, StopIcon } from "../ui/icons"
 
-const MAX_LENGTH = 500
+// match backend MAX_QUESTION_LEN
+const MAX_LENGTH = Number(import.meta.env.VITE_MAX_QUESTION_LEN) || 500
 
 interface ComposerProps {
   onSend: (text: string) => void
