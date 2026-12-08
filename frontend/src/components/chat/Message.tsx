@@ -3,6 +3,8 @@ import ReactMarkdown, { type Components, type Options } from "react-markdown"
 import remarkGfm from "remark-gfm"
 import type { ChatMessage } from "../../types/chat"
 import { TypingDots } from "../ui/TypingDots"
+import { splitChoices } from "../../lib/choices"
+import { ChoicePicker } from "./ChoicePicker"
 import { MessageSources } from "./MessageSources"
 
 const remarkPlugins: Options["remarkPlugins"] = [remarkGfm]
@@ -37,9 +39,10 @@ const MarkdownBody = memo(function MarkdownBody({ content }: { content: string }
 
 interface MessageProps {
   message: ChatMessage
+  onChoose?: (text: string) => void
 }
 
-export const Message = memo(function Message({ message }: MessageProps) {
+export const Message = memo(function Message({ message, onChoose }: MessageProps) {
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
@@ -50,6 +53,9 @@ export const Message = memo(function Message({ message }: MessageProps) {
     )
   }
 
+  const { body, choices } = splitChoices(message.content)
+  const showChoices = onChoose && message.status !== "pending" && message.status !== "error" && choices.length > 0
+
   return (
     <div className="flex flex-col gap-2">
       <span className="text-[13px] font-medium text-muted">CampusGuideGPT</span>
@@ -59,8 +65,10 @@ export const Message = memo(function Message({ message }: MessageProps) {
       ) : message.status === "error" ? (
         <p className="text-[16px] leading-relaxed text-danger">{message.content}</p>
       ) : (
-        <MarkdownBody content={message.content} />
+        <MarkdownBody content={body} />
       )}
+
+      {showChoices && <ChoicePicker questions={choices} onSubmit={onChoose} />}
 
       {message.sources && message.sources.length > 0 && <MessageSources sources={message.sources} />}
     </div>

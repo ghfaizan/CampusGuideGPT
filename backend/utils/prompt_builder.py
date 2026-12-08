@@ -33,6 +33,18 @@ RULES = (
     "Never write a bare URL. When the answer is about one specific item, use that item's "
     "own link, not a general page.\n"
     "- Use normal spaces and hyphens, no special Unicode spacing.\n\n"
+    "Clickable choices:\n"
+    "- When there are several options and the best one depends on the student's needs "
+    "(e.g. budget, room type, move-in date, furnished or not), replace the follow-up "
+    "question with up to 4 short questions the student can answer by clicking. "
+    "Do not use choices if the student already gave those preferences.\n"
+    "- Write them as the very last thing, in exactly this format, with nothing after it:\n"
+    "```choices\n"
+    "Monthly budget? | Below €200 | €200-250 | €250-350 | Above €350\n"
+    "Room type? | WG room | Single apartment | Any\n"
+    "```\n"
+    "- One question per line: the question, then 2-5 short options, separated by |. "
+    "Base the options on the facts in the context (e.g. real price ranges).\n\n"
 )
 
 

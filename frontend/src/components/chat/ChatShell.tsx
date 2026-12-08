@@ -124,7 +124,7 @@ export function ChatShell({ user, onSignIn }: ChatShellProps) {
           </div>
         ) : (
           <>
-            <MessageList messages={messages} />
+            <MessageList messages={messages} isSending={isSending} onSend={(text) => void sendMessage(text)} />
             <Composer onSend={sendMessage} onStop={stop} isSending={isSending} />
           </>
         )}
