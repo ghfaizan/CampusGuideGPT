@@ -14,7 +14,7 @@ from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 from pydantic import BaseModel, Field
 
-from config.settings import RATE_LIMIT, DAILY_LIMIT, ALLOWED_ORIGINS, STATS_SECRET, IO_THREADS
+from config.settings import RATE_LIMIT, DAILY_LIMIT, USER_DAILY_LIMIT, ALLOWED_ORIGINS, STATS_SECRET, IO_THREADS
 from services.embedding import encode
 from services.vector_db import VectorService
 from services.llm_service import LLMService, LLMBusy
@@ -54,8 +54,6 @@ app.add_middleware(
 vectors = VectorService()
 llm     = LLMService()
 answers = AnswerCache(ttl_seconds=3600, max_items=200)
-
-USER_DAILY_LIMIT = 20
 
 
 class Turn(BaseModel):

@@ -23,6 +23,7 @@ RATE_LIMIT   = os.getenv("RATE_LIMIT", "60/minute")
 IO_THREADS   = int(os.getenv("IO_THREADS", "32"))
 LLM_SLOTS    = int(os.getenv("LLM_SLOTS", "10"))
 DAILY_LIMIT  = int(os.getenv("DAILY_LIMIT", "100"))
+USER_DAILY_LIMIT = int(os.getenv("USER_DAILY_LIMIT", "20"))
 STATS_SECRET = os.getenv("STATS_SECRET", "")
 
 ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",")
