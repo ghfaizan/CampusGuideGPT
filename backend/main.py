@@ -14,7 +14,10 @@ from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 from pydantic import BaseModel, Field
 
-from config.settings import RATE_LIMIT, DAILY_LIMIT, USER_DAILY_LIMIT, ALLOWED_ORIGINS, STATS_SECRET, IO_THREADS
+from config.settings import (
+    RATE_LIMIT, HEALTH_RATE_LIMIT, STATS_RATE_LIMIT, DAILY_LIMIT, USER_DAILY_LIMIT,
+    ALLOWED_ORIGINS, STATS_SECRET, IO_THREADS, CACHE_TTL, CACHE_SIZE,
+)
 from services.embedding import encode
 from services.vector_db import VectorService
 from services.llm_service import LLMService, LLMBusy
@@ -53,7 +56,7 @@ app.add_middleware(
 
 vectors = VectorService()
 llm     = LLMService()
-answers = AnswerCache(ttl_seconds=3600, max_items=200)
+answers = AnswerCache(ttl_seconds=CACHE_TTL, max_items=CACHE_SIZE)
 
 
 class Turn(BaseModel):
@@ -85,13 +88,13 @@ def _search_text(question: str, history: list[dict]) -> str:
 
 
 @app.get("/health")
-@limiter.limit("30/minute")
+@limiter.limit(HEALTH_RATE_LIMIT)
 async def health(request: Request):
     return {"status": "ok"}
 
 
 @app.get("/stats")
-@limiter.limit("10/minute")
+@limiter.limit(STATS_RATE_LIMIT)
 async def stats(request: Request, secret: str = ""):
     # empty secret = locked
     if not STATS_SECRET or not hmac.compare_digest(secret.encode(), STATS_SECRET.encode()):

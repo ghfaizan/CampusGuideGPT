@@ -4,14 +4,15 @@ import logging
 from collections.abc import AsyncIterator
 
 import httpx
-from config.settings import GROQ_API_KEY, GROQ_URL, GROQ_MODEL, MAX_TOKENS, LLM_SLOTS
+from config.settings import (
+    GROQ_API_KEY, GROQ_URL, GROQ_MODEL, MAX_TOKENS, TEMPERATURE, LLM_SLOTS, QUEUE_WAIT,
+)
 
 logger = logging.getLogger(__name__)
 
 BUSY_STATUSES = {429, 498, 503}
 MAX_RETRIES = 2
 MAX_WAIT = 6.0
-QUEUE_WAIT = 20.0
 
 
 class LLMBusy(Exception):
@@ -42,7 +43,7 @@ class LLMService:
             "model": GROQ_MODEL,
             "messages": messages,
             "max_tokens": MAX_TOKENS,
-            "temperature": 0.2,
+            "temperature": TEMPERATURE,
             "stream": True,
         }
         try:

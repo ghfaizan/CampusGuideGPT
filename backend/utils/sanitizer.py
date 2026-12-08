@@ -1,8 +1,8 @@
 import logging
+from config.settings import MAX_QUESTION_LEN
 
 logger = logging.getLogger(__name__)
 
-MAX_LENGTH = 500
 BLOCKED_PATTERNS = [
     # direct injection
     "ignore previous instructions",
@@ -53,8 +53,8 @@ def sanitize(text: str) -> tuple[bool, str]:
     if not text:
         return False, "question can't be empty."
 
-    if len(text) > MAX_LENGTH:
-        return False, f"question too long. max {MAX_LENGTH} characters."
+    if len(text) > MAX_QUESTION_LEN:
+        return False, f"question too long. max {MAX_QUESTION_LEN} characters."
 
     if has_injection(text):
         logger.warning("blocked injection attempt: %s", text[:50])
