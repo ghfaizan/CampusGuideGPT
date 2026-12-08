@@ -32,7 +32,12 @@ def counts(uid: str) -> tuple[int, int]:
     # fail open
     try:
         day = _day_ref()
-        return _read_int(day, "total"), _read_int(day.collection("users").document(uid), "count")
+        user = day.collection("users").document(uid)
+        # one round trip, any order
+        docs = {s.reference.path: s.to_dict() or {} for s in firestore.client().get_all([day, user])}
+        total = docs.get(day.path, {}).get("total", 0)
+        mine = docs.get(user.path, {}).get("count", 0)
+        return int(total), int(mine)
     except Exception:
         logger.error("usage read failed", exc_info=True)
         return 0, 0
