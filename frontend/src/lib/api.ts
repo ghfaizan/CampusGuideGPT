@@ -15,6 +15,10 @@ export class ApiError extends Error {
   }
 }
 
+export function warmUp(): void {
+  fetch(`${API_URL}/health`).catch(() => {}) // best effort
+}
+
 export interface HistoryTurn {
   role: Role
   content: string
