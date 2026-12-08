@@ -266,7 +266,6 @@ body {
 
 /* -- Code blocks -- */
 .message-markdown pre {
-  position: relative;
   background: var(--md-code-bg);
   color: var(--md-code-fg);
   border-radius: 12px;
@@ -283,68 +282,6 @@ body {
   color: inherit;
   white-space: pre;
 }
-.message-markdown pre[data-lang]::before {
-  content: attr(data-lang);
-  position: absolute;
-  top: 0;
-  right: 0;
-  padding: 3px 10px;
-  font-size: 11px;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: rgba(230, 237, 243, 0.5);
-  background: rgba(255, 255, 255, 0.05);
-  border-bottom-left-radius: 8px;
-}
-.message-markdown pre[data-lang] {
-  padding-top: 30px;
-}
-
-/* highlight.js token colors (GitHub-dark palette, on the dark code surface) */
-.message-markdown .hljs-comment,
-.message-markdown .hljs-quote {
-  color: #8b949e;
-  font-style: italic;
-}
-.message-markdown .hljs-keyword,
-.message-markdown .hljs-selector-tag,
-.message-markdown .hljs-literal,
-.message-markdown .hljs-type {
-  color: #ff7b72;
-}
-.message-markdown .hljs-string,
-.message-markdown .hljs-meta .hljs-string,
-.message-markdown .hljs-regexp {
-  color: #a5d6ff;
-}
-.message-markdown .hljs-number,
-.message-markdown .hljs-symbol,
-.message-markdown .hljs-bullet {
-  color: #79c0ff;
-}
-.message-markdown .hljs-title,
-.message-markdown .hljs-title.function_,
-.message-markdown .hljs-section {
-  color: #d2a8ff;
-}
-.message-markdown .hljs-attr,
-.message-markdown .hljs-attribute,
-.message-markdown .hljs-variable,
-.message-markdown .hljs-template-variable {
-  color: #7ee787;
-}
-.message-markdown .hljs-built_in,
-.message-markdown .hljs-class .hljs-title,
-.message-markdown .hljs-name {
-  color: #ffa657;
-}
-.message-markdown .hljs-emphasis {
-  font-style: italic;
-}
-.message-markdown .hljs-strong {
-  font-weight: 600;
-}
-
 /* -- Blockquote & rule -- */
 .message-markdown blockquote {
   border-left: 3px solid var(--border-subtle);

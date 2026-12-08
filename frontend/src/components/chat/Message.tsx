@@ -1,21 +1,11 @@
-import { memo, isValidElement, type ReactElement } from "react"
+import { memo } from "react"
 import ReactMarkdown, { type Components, type Options } from "react-markdown"
 import remarkGfm from "remark-gfm"
-import rehypeHighlight from "rehype-highlight"
 import type { ChatMessage } from "../../types/chat"
 import { TypingDots } from "../ui/TypingDots"
 import { MessageSources } from "./MessageSources"
 
 const remarkPlugins: Options["remarkPlugins"] = [remarkGfm]
-const rehypePlugins: Options["rehypePlugins"] = [
-  [rehypeHighlight, { detect: false, ignoreMissing: true }],
-]
-
-function langOf(child: unknown): string | undefined {
-  if (!isValidElement(child)) return undefined
-  const className = (child as ReactElement<{ className?: string }>).props.className ?? ""
-  return /language-([\w-]+)/.exec(className)?.[1]
-}
 
 const components: Components = {
   a: (props) => <a {...props} target="_blank" rel="noreferrer noopener" />,
@@ -23,11 +13,6 @@ const components: Components = {
     <div className="md-table-wrap">
       <table {...props} />
     </div>
-  ),
-  pre: ({ children, ...props }) => (
-    <pre {...props} data-lang={langOf(Array.isArray(children) ? children[0] : children)}>
-      {children}
-    </pre>
   ),
 }
 
@@ -37,7 +22,6 @@ const MarkdownBody = memo(function MarkdownBody({ content }: { content: string }
     <div className="message-markdown text-fg">
       <ReactMarkdown
         remarkPlugins={remarkPlugins}
-        rehypePlugins={rehypePlugins}
         components={components}
       >
         {content}
