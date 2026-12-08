@@ -17,6 +17,11 @@ const components: Components = {
 }
 
 /** Memoized so appending or editing another message never re-parses this one. */
+// model emits narrow nbsp
+function normalizeSpaces(text: string): string {
+  return text.replace(/[\u202f\u00a0]/g, " ").replace(/[\u2010\u2011]/g, "-")
+}
+
 const MarkdownBody = memo(function MarkdownBody({ content }: { content: string }) {
   return (
     <div className="message-markdown text-fg">
@@ -24,7 +29,7 @@ const MarkdownBody = memo(function MarkdownBody({ content }: { content: string }
         remarkPlugins={remarkPlugins}
         components={components}
       >
-        {content}
+        {normalizeSpaces(content)}
       </ReactMarkdown>
     </div>
   )

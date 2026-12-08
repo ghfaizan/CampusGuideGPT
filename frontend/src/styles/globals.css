@@ -157,7 +157,7 @@ body {
   font-size: 16px;
   line-height: 1.7;
   color: var(--md-body);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .message-markdown > :first-child {
   margin-top: 0;
@@ -302,8 +302,6 @@ body {
 .message-markdown .md-table-wrap {
   margin: 16px 0;
   overflow-x: auto;
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
 }
 .message-markdown table {
   border-collapse: collapse;
@@ -312,25 +310,26 @@ body {
   line-height: 1.5;
 }
 .message-markdown thead th {
-  background: var(--surface);
   font-weight: 600;
+  color: var(--text-primary);
+  border-bottom: 1px solid color-mix(in srgb, var(--text-primary) 18%, transparent);
 }
 .message-markdown th,
 .message-markdown td {
-  padding: 8px 14px;
+  padding: 10px 16px 10px 0;
   text-align: left;
+  vertical-align: top;
   border-bottom: 1px solid var(--border-subtle);
-  border-right: 1px solid var(--border-subtle);
+  /* no mid-word breaks */
+  overflow-wrap: normal;
+  min-width: 6em;
 }
-.message-markdown th:last-child,
-.message-markdown td:last-child {
-  border-right: none;
+.message-markdown th,
+.message-markdown td:first-child {
+  white-space: nowrap;
 }
 .message-markdown tbody tr:last-child td {
   border-bottom: none;
-}
-.message-markdown tbody tr:nth-child(even) td {
-  background: rgba(128, 128, 128, 0.07);
 }
 
 /* ============================================================================
