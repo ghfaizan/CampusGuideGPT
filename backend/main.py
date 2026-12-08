@@ -213,6 +213,6 @@ async def ask_stream(request: Request, body: QueryRequest, user=Depends(verify_t
         hits = await asyncio.to_thread(_retrieve, _search_text(question, history))
     except Exception:
         logger.error("error in /ask/stream", exc_info=True)
-        return JSONResponse(status_code=500, content={"error": "internal error"})
+        return JSONResponse(status_code=500, content={"error": "something went wrong on our end. try again."})
 
     return _ndjson(_stream_answer(uid, question, hits, history))
