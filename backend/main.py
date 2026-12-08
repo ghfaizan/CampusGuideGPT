@@ -1,4 +1,5 @@
 import asyncio
+import hmac
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
@@ -93,7 +94,8 @@ async def health(request: Request):
 @app.get("/stats")
 @limiter.limit("10/minute")
 async def stats(request: Request, secret: str = ""):
-    if secret != STATS_SECRET:
+    # empty secret = locked
+    if not STATS_SECRET or not hmac.compare_digest(secret.encode(), STATS_SECRET.encode()):
         return JSONResponse(status_code=403, content={"error": "forbidden"})
     total = await asyncio.to_thread(usage.total_today)
     return {
