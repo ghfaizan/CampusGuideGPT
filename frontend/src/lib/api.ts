@@ -47,15 +47,33 @@ function readError(data: unknown): string | null {
   return null
 }
 
+function safeUrl(raw: unknown): string {
+  if (typeof raw !== "string") return ""
+  try {
+    const u = new URL(raw)
+    return u.protocol === "https:" || u.protocol === "http:" ? u.href : ""
+  } catch {
+    return ""
+  }
+}
+
 export function toSources(raw: unknown): Source[] {
   if (!Array.isArray(raw)) return []
-  return raw.map((hit) => {
+  const seen = new Set<string>()
+  const sources: Source[] = []
+  for (const hit of raw) {
     const h = (hit ?? {}) as Record<string, unknown>
-    return {
+    const source = {
       score: typeof h.score === "number" && Number.isFinite(h.score) ? h.score : 0,
       question: typeof h.question === "string" ? h.question : "",
+      url: safeUrl(h.url),
     }
-  })
+    const key = `${source.question}|${source.url}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    sources.push(source)
+  }
+  return sources
 }
 
 async function failureFrom(res: Response): Promise<ApiError> {

@@ -3,6 +3,7 @@ export type Role = "user" | "assistant"
 export interface Source {
   score: number
   question: string
+  url: string
 }
 
 export type MessageStatus = "pending" | "complete" | "error"
