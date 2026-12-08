@@ -37,6 +37,7 @@ async def lifespan(app: FastAPI):
     # io waits, not cpu
     asyncio.get_running_loop().set_default_executor(ThreadPoolExecutor(max_workers=IO_THREADS))
     yield
+    await llm.aclose()
 
 
 app = FastAPI(title="CampusGuideGPT API", lifespan=lifespan)
