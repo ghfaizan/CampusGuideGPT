@@ -20,7 +20,8 @@ RULES = (
 def build_messages(question: str, hits: list[dict], history: list[dict]) -> list[dict]:
     context = ""
     for i, hit in enumerate(hits, 1):
-        context += f"Source {i}:\nQ: {hit['question']}\nA: {hit['answer']}\n\n"
+        link = f"\nOfficial page: {hit['url']}" if hit.get("url") else ""
+        context += f"Source {i}:\nQ: {hit['question']}\nA: {hit['answer']}{link}\n\n"
 
     return [
         {"role": "system", "content": f"{RULES}Context:\n{context}"},

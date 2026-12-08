@@ -1,6 +1,17 @@
 from pinecone import Pinecone
 from config.settings import PINECONE_API_KEY, PINECONE_INDEX, PINECONE_HOST, TOP_K, NAMESPACE, MIN_SCORE
 
+def _hit(m) -> dict:
+    md = m.metadata
+    # new entries or legacy qa
+    return {
+        "question": md.get("title") or md.get("question", ""),
+        "answer":   md.get("content") or md.get("answer", ""),
+        "url":      md.get("url", ""),
+        "score":    m.score,
+    }
+
+
 class VectorService:
     def __init__(self):
         self.index = Pinecone(api_key=PINECONE_API_KEY).Index(PINECONE_INDEX, host=PINECONE_HOST)
@@ -12,12 +23,4 @@ class VectorService:
             include_metadata=True,
             namespace=NAMESPACE,
         )
-        return [
-            {
-                "question": m.metadata.get("question", ""),
-                "answer":   m.metadata.get("answer", ""),
-                "score":    m.score,
-            }
-            for m in results.matches
-            if m.score > MIN_SCORE
-        ]
+        return [_hit(m) for m in results.matches if m.score > MIN_SCORE]
