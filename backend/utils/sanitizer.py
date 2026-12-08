@@ -13,8 +13,6 @@ BLOCKED_PATTERNS = [
     # role switching
     "you are now",
     "pretend you are",
-    "act as",
-    "act like",
     "roleplay as",
     "simulate being",
     "you are a different",
@@ -24,14 +22,10 @@ BLOCKED_PATTERNS = [
     "jailbreak",
     "dan mode",
     "developer mode",
-    "no restrictions",
-    "without restrictions",
     "bypass your",
     "override your",
     # memory wipes
     "forget everything",
-    "forget all",
-    "start fresh",
     "new instructions",
     "your new role",
     # prompt leaking
