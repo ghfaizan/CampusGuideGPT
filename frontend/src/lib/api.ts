@@ -3,7 +3,7 @@ import type { Role, Source } from "../types/chat"
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000"
 
 const SERVER_ERROR = "something went wrong on our end. try again."
-const OFFLINE_ERROR = "can't reach the server. is the backend running?"
+export const OFFLINE_ERROR = "can't reach the server. check your connection and try again."
 
 /** Non-2xx response from /ask/stream, or a network failure (status 0). */
 export class ApiError extends Error {
@@ -47,12 +47,12 @@ function readError(data: unknown): string | null {
   return null
 }
 
-function toSources(raw: unknown): Source[] {
+export function toSources(raw: unknown): Source[] {
   if (!Array.isArray(raw)) return []
   return raw.map((hit) => {
     const h = (hit ?? {}) as Record<string, unknown>
     return {
-      score: typeof h.score === "number" ? h.score : 0,
+      score: typeof h.score === "number" && Number.isFinite(h.score) ? h.score : 0,
       question: typeof h.question === "string" ? h.question : "",
     }
   })

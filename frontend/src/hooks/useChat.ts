@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { User } from "firebase/auth"
-import { ApiError, askStream, type HistoryTurn } from "../lib/api"
+import { ApiError, OFFLINE_ERROR, askStream, type HistoryTurn } from "../lib/api"
 import { appendTurn, createConversation, getConversation } from "../lib/conversations"
 import type { ChatMessage, Conversation, Source } from "../types/chat"
 
@@ -147,10 +147,7 @@ export function useChat(user: User): ChatController {
           await finish(answer.trim() ? answer : "stopped.")
           return
         }
-        const message =
-          err instanceof ApiError
-            ? err.message
-            : "can't reach the server. is the backend running?"
+        const message = err instanceof ApiError ? err.message : OFFLINE_ERROR
         patchLast((m) => ({ ...m, content: message, status: "error" }))
       } finally {
         abortRef.current = null

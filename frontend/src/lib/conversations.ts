@@ -11,7 +11,8 @@ import {
   arrayUnion,
 } from "firebase/firestore"
 import { db } from "./firebase"
-import type { ChatMessage, Conversation, Role, Source } from "../types/chat"
+import { toSources } from "./api"
+import type { ChatMessage, Conversation, Role } from "../types/chat"
 
 // users/{uid}/conversations/{id}
 //   title, createdAt, updatedAt, messages: [{ id, role, content, ts, sources }]
@@ -43,17 +44,6 @@ function normalizeRole(v: unknown): Role {
   return v === "user" ? "user" : "assistant" // legacy docs use "bot"
 }
 
-function normalizeSources(v: unknown): Source[] {
-  if (!Array.isArray(v)) return []
-  return v.map((s) => {
-    const o = (s ?? {}) as Record<string, unknown>
-    return {
-      score: num(o.score, 0),
-      question: typeof o.question === "string" ? o.question : "",
-    }
-  })
-}
-
 function normalizeMessage(v: unknown, index: number): ChatMessage {
   const o = (v ?? {}) as Record<string, unknown>
   return {
@@ -62,7 +52,7 @@ function normalizeMessage(v: unknown, index: number): ChatMessage {
     content: typeof o.content === "string" ? o.content : "",
     ts: num(o.ts, Date.now() + index),
     status: "complete",
-    sources: normalizeSources(o.sources),
+    sources: toSources(o.sources),
   }
 }
 
@@ -121,10 +111,6 @@ export async function appendTurn(
     messages: arrayUnion(toStored(userMsg), toStored(assistantMsg)),
     updatedAt: Date.now(),
   })
-}
-
-export async function renameConversation(uid: string, id: string, title: string): Promise<void> {
-  await updateDoc(convDoc(uid, id), { title: title.trim() || "Untitled" })
 }
 
 export async function deleteConversation(uid: string, id: string): Promise<void> {

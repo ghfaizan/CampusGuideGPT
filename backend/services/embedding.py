@@ -5,7 +5,7 @@ from config.settings import EMBED_MODEL
 logger = logging.getLogger(__name__)
 
 logger.info("loading embedding model...")
-_model = TextEmbedding(model_name="sentence-transformers/all-MiniLM-L6-v2")
+_model = TextEmbedding(model_name=EMBED_MODEL)
 logger.info("embedding model ready")
 
 def encode(text: str) -> list[float]:
