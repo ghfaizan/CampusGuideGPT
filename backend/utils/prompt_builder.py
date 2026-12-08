@@ -45,6 +45,8 @@ RULES = (
     "confirmed with the provider.\n"
     "- If the context explains how to apply, add a `### How to apply` section with "
     "numbered steps and the contact email from the context.\n"
+    "- After the last `###` section write a line with only `---`, then anything else "
+    "(email draft, follow-up question).\n"
     "- If writing to an office would help, add a short ready-to-send email in exactly "
     "this format: a ```email block whose first line is 'Subject: ...', then the email, "
     "signed '[Your name]'. Only use details the student gave you.\n\n"
