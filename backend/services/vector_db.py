@@ -19,13 +19,19 @@ class VectorService:
         self.index = Pinecone(api_key=PINECONE_API_KEY).Index(PINECONE_INDEX, host=PINECONE_HOST)
 
     def search(self, vector: list[float]) -> list[dict]:
+        # extra room for question vectors
         results = self.index.query(
             vector=vector,
-            top_k=TOP_K,
+            top_k=TOP_K * 3,
             include_metadata=True,
             namespace=NAMESPACE,
         )
-        return [_hit(m.id, m.metadata, m.score) for m in results.matches if m.score > MIN_SCORE]
+        best: dict[str, dict] = {}
+        for m in results.matches:
+            entry_id = m.id.split("#")[0]
+            if m.score > MIN_SCORE and entry_id not in best:
+                best[entry_id] = _hit(entry_id, m.metadata, m.score)
+        return list(best.values())[:TOP_K]
 
     def fetch(self, ids: list[str]) -> list[dict]:
         if not ids:
