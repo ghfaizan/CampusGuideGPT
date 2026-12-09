@@ -1,6 +1,6 @@
 const QUESTIONS = [
-  "How do I register my address in Wernigerode?",
-  "Where can I find student housing in Wernigerode?",
+  "I'm travelling to Wernigerode next week. Can you help me prepare?",
+  "What will my first week at Hochschule Harz look like?",
 ]
 
 interface StarterQuestionsProps {
