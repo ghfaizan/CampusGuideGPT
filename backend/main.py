@@ -70,10 +70,21 @@ class QueryRequest(BaseModel):
     history: list[Turn] = Field(default_factory=list, max_length=6)
 
 
+BOT_HEAD = 400
+BOT_TAIL = 200
+
+
+def _shorten(text: str) -> str:
+    # facts come from context
+    if len(text) <= BOT_HEAD + BOT_TAIL:
+        return text
+    return f"{text[:BOT_HEAD]}\n...\n{text[-BOT_TAIL:]}"
+
+
 def _clean_history(history: list[Turn]) -> list[dict]:
     # drop injected turns
     return [
-        {"role": t.role, "content": t.content}
+        {"role": t.role, "content": _shorten(t.content) if t.role == "assistant" else t.content}
         for t in history
         if t.content.strip() and not has_injection(t.content)
     ]
