@@ -78,8 +78,25 @@ def _clean_history(history: list[Turn]) -> list[dict]:
     ]
 
 
+MAX_LINKED = 3
+PRIVATE_FIELDS = ("guide", "next", "linked")
+
+
 def _retrieve(text: str) -> list[dict]:
-    return vectors.search(encode(text))
+    hits = vectors.search(encode(text))
+    seen = {h["id"] for h in hits}
+    wanted = [i for h in hits for i in h["next"] if i not in seen]
+    linked = vectors.fetch(list(dict.fromkeys(wanted))[:MAX_LINKED])
+    return hits + [{**h, "linked": True} for h in linked]
+
+
+def _public(hits: list[dict]) -> list[dict]:
+    # guide notes stay server side
+    return [
+        {k: v for k, v in h.items() if k not in PRIVATE_FIELDS}
+        for h in hits
+        if not h.get("linked")
+    ]
 
 
 def _search_text(question: str, history: list[dict]) -> str:
@@ -150,7 +167,7 @@ def _event(obj: dict) -> str:
 async def _stream_answer(
     uid: str, question: str, hits: list[dict], history: list[dict]
 ) -> AsyncIterator[str]:
-    yield _event({"type": "sources", "sources": hits})
+    yield _event({"type": "sources", "sources": _public(hits)})
 
     if not hits:
         logger.info("declined (no knowledge base match): %s", question[:80])
@@ -176,7 +193,7 @@ async def _stream_answer(
         return
 
     if not history:
-        answers.put(question, "".join(parts), hits)
+        answers.put(question, "".join(parts), _public(hits))
     await _count_use(uid)
     yield _event({"type": "done"})
 
