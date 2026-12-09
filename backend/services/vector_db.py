@@ -7,6 +7,7 @@ def _hit(vid: str, md, score: float) -> dict:
         "id":       vid,
         "question": md.get("title") or md.get("question", ""),
         "answer":   md.get("content") or md.get("answer", ""),
+        "summary":  md.get("summary", ""),
         "url":      md.get("url", ""),
         "score":    score,
         "guide":    md.get("guide", ""),

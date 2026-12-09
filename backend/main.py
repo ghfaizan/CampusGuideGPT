@@ -79,7 +79,7 @@ def _clean_history(history: list[Turn]) -> list[dict]:
 
 
 MAX_LINKED = 3
-PRIVATE_FIELDS = ("guide", "next", "linked")
+PRIVATE_FIELDS = ("guide", "next", "linked", "summary")
 
 
 def _retrieve(text: str) -> list[dict]:

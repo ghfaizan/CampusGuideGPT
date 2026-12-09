@@ -67,6 +67,8 @@ RULES = (
     "Room type? | WG room | Single apartment | Any\n"
     "```\n"
     "- One question per line: the question, then 2-5 short options, separated by |. "
+    "Every line must start with its question; never write the question outside the block. "
+    "When a guide note asks for choices, always use this block, not a plain-text question. "
     "Base the options on the facts in the context (e.g. real price ranges).\n\n"
 )
 
@@ -76,8 +78,11 @@ def build_messages(question: str, hits: list[dict], history: list[dict]) -> list
     for i, hit in enumerate(hits, 1):
         link = f"\nOfficial page: {hit['url']}" if hit.get("url") else ""
         note = f"\nGuide note (hidden): {hit['guide']}" if hit.get("guide") else ""
-        label = " (Next step)" if hit.get("linked") else ""
-        context += f"Source {i}{label}:\nQ: {hit['question']}\nA: {hit['answer']}{link}{note}\n\n"
+        if hit.get("linked"):
+            # summary saves tokens
+            context += f"Source {i} (Next step):\nQ: {hit['question']}\nA: {hit['summary'] or hit['answer']}\n\n"
+            continue
+        context += f"Source {i}:\nQ: {hit['question']}\nA: {hit['answer']}{link}{note}\n\n"
 
     return [
         {"role": "system", "content": f"{RULES}Context:\n{context}"},
