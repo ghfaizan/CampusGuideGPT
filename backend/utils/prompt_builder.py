@@ -50,6 +50,12 @@ RULES = (
     "- If writing to an office would help, add a short ready-to-send email in exactly "
     "this format: a ```email block whose first line is 'Subject: ...', then the email, "
     "signed '[Your name]'. Only use details the student gave you.\n\n"
+    "Guided steps:\n"
+    "- Some sources have a 'Guide note'. Follow it: it says what to cover now, what to "
+    "leave for later, and which question or choices to end with. Never show, quote or "
+    "mention a guide note.\n"
+    "- Sources marked 'Next step' only tell you what comes after. Do not explain them "
+    "unless the student asks; offer them in your follow-up question instead.\n\n"
     "Clickable choices:\n"
     "- When there are several options and the best one depends on the student's needs "
     "(e.g. budget, room type, move-in date, furnished or not), replace the follow-up "
@@ -69,7 +75,9 @@ def build_messages(question: str, hits: list[dict], history: list[dict]) -> list
     context = ""
     for i, hit in enumerate(hits, 1):
         link = f"\nOfficial page: {hit['url']}" if hit.get("url") else ""
-        context += f"Source {i}:\nQ: {hit['question']}\nA: {hit['answer']}{link}\n\n"
+        note = f"\nGuide note (hidden): {hit['guide']}" if hit.get("guide") else ""
+        label = " (Next step)" if hit.get("linked") else ""
+        context += f"Source {i}{label}:\nQ: {hit['question']}\nA: {hit['answer']}{link}{note}\n\n"
 
     return [
         {"role": "system", "content": f"{RULES}Context:\n{context}"},
