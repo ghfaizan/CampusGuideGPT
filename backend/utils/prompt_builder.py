@@ -51,9 +51,12 @@ RULES = (
     "this format: a ```email block whose first line is 'Subject: ...', then the email, "
     "signed '[Your name]'. Only use details the student gave you.\n\n"
     "Guided steps:\n"
-    "- Some sources have a 'Guide note'. Follow it: it says what to cover now, what to "
+    "- The first source may have a 'Guide note'. Follow it: it says what to cover now, what to "
     "leave for later, and which question or choices to end with. Never show, quote or "
     "mention a guide note.\n"
+    "- Never ask something the student already told you (for example where they are, "
+    "their country, airport or dorm). Skip that question and continue with the step "
+    "that fits their answer.\n"
     "- Sources marked 'Next step' only tell you what comes after. Do not explain them "
     "unless the student asks; offer them in your follow-up question instead.\n\n"
     "Clickable choices:\n"
@@ -77,7 +80,7 @@ def build_messages(question: str, hits: list[dict], history: list[dict]) -> list
     context = ""
     for i, hit in enumerate(hits, 1):
         link = f"\nOfficial page: {hit['url']}" if hit.get("url") else ""
-        note = f"\nGuide note (hidden): {hit['guide']}" if hit.get("guide") else ""
+        note = f"\nGuide note (hidden): {hit['guide']}" if hit.get("lead") and hit.get("guide") else ""
         if hit.get("linked"):
             # summary saves tokens
             context += f"Source {i} (Next step):\nQ: {hit['question']}\nA: {hit['summary'] or hit['answer']}\n\n"

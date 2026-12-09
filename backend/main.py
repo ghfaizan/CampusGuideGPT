@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 
 from config.settings import (
     RATE_LIMIT, HEALTH_RATE_LIMIT, STATS_RATE_LIMIT, DAILY_LIMIT, USER_DAILY_LIMIT,
-    ALLOWED_ORIGINS, STATS_SECRET, IO_THREADS, CACHE_TTL, CACHE_SIZE,
+    ALLOWED_ORIGINS, STATS_SECRET, IO_THREADS, CACHE_TTL, CACHE_SIZE, TOP_K,
 )
 from services.embedding import encode
 from services.vector_db import VectorService
@@ -80,11 +80,17 @@ def _clean_history(history: list[Turn]) -> list[dict]:
 
 
 MAX_LINKED = 3
-PRIVATE_FIELDS = ("guide", "next", "linked", "summary")
+PRIVATE_FIELDS = ("guide", "next", "linked", "summary", "lead")
 
 
-def _retrieve(text: str) -> list[dict]:
+def _retrieve(question: str, text: str) -> list[dict]:
     hits = vectors.search(encode(text))
+    # latest message picks the guide
+    own = vectors.search(encode(question)) if text != question else hits
+    lead = own[0] if own else (hits[0] if hits else None)
+    if lead:
+        others = [h for h in hits if h["id"] != lead["id"]]
+        hits = [{**lead, "lead": True}, *others[: TOP_K - 1]]
     seen = {h["id"] for h in hits}
     wanted = [i for h in hits for i in h["next"] if i not in seen]
     linked = vectors.fetch(list(dict.fromkeys(wanted))[:MAX_LINKED])
@@ -242,7 +248,7 @@ async def ask_stream(request: Request, body: QueryRequest, user=Depends(verify_t
             return _ndjson(_stream_cached(uid, *cached))
 
     try:
-        hits = await asyncio.to_thread(_retrieve, _search_text(question, history))
+        hits = await asyncio.to_thread(_retrieve, question, _search_text(question, history))
     except Exception:
         logger.error("error in /ask/stream", exc_info=True)
         return JSONResponse(status_code=500, content={"error": "something went wrong on our end. try again."})
