@@ -7,12 +7,19 @@ import type { ChatMessage, Conversation, Source } from "../types/chat"
 const BUSY_RETRY_MS = 3000
 const HISTORY_MESSAGES = 6
 const HISTORY_CHARS = 1500
+const TAIL_CHARS = 300
+
+function clip(text: string): string {
+  if (text.length <= HISTORY_CHARS) return text
+  // keep closing question
+  return `${text.slice(0, HISTORY_CHARS - TAIL_CHARS)}\n…\n${text.slice(-TAIL_CHARS)}`
+}
 
 function toHistory(messages: ChatMessage[]): HistoryTurn[] {
   return messages
     .filter((m) => m.status !== "error" && m.status !== "pending" && m.content.trim())
     .slice(-HISTORY_MESSAGES)
-    .map((m) => ({ role: m.role, content: m.content.slice(0, HISTORY_CHARS) }))
+    .map((m) => ({ role: m.role, content: clip(m.content) }))
 }
 
 function wait(ms: number, signal: AbortSignal): Promise<void> {

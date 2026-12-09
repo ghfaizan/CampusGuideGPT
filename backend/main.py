@@ -4,6 +4,7 @@ import logging
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 import json
+import re
 from collections.abc import AsyncIterator
 from typing import Literal
 from fastapi import FastAPI, Request, Depends
@@ -99,9 +100,22 @@ def _public(hits: list[dict]) -> list[dict]:
     ]
 
 
+def _follow_up(answer: str) -> str:
+    # choices already echoed
+    text = re.sub(r"```.*?```", "", answer, flags=re.S)
+    asked = [line.strip(" *#>-") for line in text.splitlines() if line.strip().endswith("?")]
+    return asked[-1][:200] if asked else ""
+
+
 def _search_text(question: str, history: list[dict]) -> str:
-    last_user = next((t["content"] for t in reversed(history) if t["role"] == "user"), "")
-    return f"{last_user}\n{question}" if last_user else question
+    asked = question.strip().lower()
+    # skip retried question
+    last_user = next(
+        (t["content"] for t in reversed(history) if t["role"] == "user" and t["content"].strip().lower() != asked),
+        "",
+    )
+    last_bot = next((t["content"] for t in reversed(history) if t["role"] == "assistant"), "")
+    return "\n".join(p for p in (last_user, _follow_up(last_bot), question) if p)
 
 
 @app.get("/health")
