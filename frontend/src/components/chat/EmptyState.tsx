@@ -1,3 +1,5 @@
+import { LogoMark } from "../ui/LogoMark"
+
 function greeting(): string {
   const h = new Date().getHours()
   if (h < 12) return "Good morning"
@@ -12,6 +14,7 @@ interface EmptyStateProps {
 export function EmptyState({ name }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center gap-2 text-center">
+      <LogoMark width={56} height={56} className="mb-2" />
       <h1 className="font-serif text-[28px] text-fg">
         {greeting()}
         {name ? `, ${name}` : ""}

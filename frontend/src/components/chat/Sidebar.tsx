@@ -1,6 +1,7 @@
 import { Button } from "../ui/Button"
 import { IconButton } from "../ui/IconButton"
-import { CampusIcon, EditIcon } from "../ui/icons"
+import { EditIcon } from "../ui/icons"
+import { LogoMark } from "../ui/LogoMark"
 import { SidebarItem } from "./SidebarItem"
 import { ThemeToggle } from "./ThemeToggle"
 import type { Conversation } from "../../types/chat"
@@ -34,7 +35,7 @@ export function Sidebar({
     <div className="pb-safe flex h-full w-[min(85vw,280px)] flex-col bg-sidebar md:w-[260px]">
       <div className="flex h-14 shrink-0 items-center justify-between pl-4 pr-1.5">
         <span className="flex items-center gap-2 text-[15px] font-semibold text-fg">
-          <CampusIcon width={20} height={20} />
+          <LogoMark width={26} height={26} />
           CampusGuideGPT
         </span>
         <IconButton label="New chat" onClick={onNew} disabled={disabled}>

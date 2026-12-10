@@ -10,6 +10,9 @@
   --surface: #212121;
   --composer-bg: rgba(42, 42, 42, 0.8);
   --composer-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 8px 30px rgba(0, 0, 0, 0.35);
+  --logo-bubble: #f4f4f5;
+  --logo-mark: #0d0d0d;
+  --logo-cap: #5b8def;
   --border-subtle: rgba(255, 255, 255, 0.06);
   --text-primary: #ffffff;
   --text-secondary: rgba(255, 255, 255, 0.5);
@@ -28,6 +31,9 @@
     --surface: #f4f4f5;
     --composer-bg: rgba(255, 255, 255, 0.85);
     --composer-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 6px 24px rgba(0, 0, 0, 0.06);
+    --logo-bubble: #111111;
+    --logo-mark: #ffffff;
+    --logo-cap: #5b8def;
     --border-subtle: rgba(0, 0, 0, 0.06);
     --text-primary: #0d0d0d;
     --text-secondary: rgba(0, 0, 0, 0.55);
@@ -45,6 +51,9 @@
   --surface: #f4f4f5;
   --composer-bg: rgba(255, 255, 255, 0.85);
   --composer-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 6px 24px rgba(0, 0, 0, 0.06);
+  --logo-bubble: #111111;
+  --logo-mark: #ffffff;
+  --logo-cap: #5b8def;
   --border-subtle: rgba(0, 0, 0, 0.06);
   --text-primary: #0d0d0d;
   --text-secondary: rgba(0, 0, 0, 0.55);
@@ -61,6 +70,9 @@
   --surface: #212121;
   --composer-bg: rgba(42, 42, 42, 0.8);
   --composer-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 8px 30px rgba(0, 0, 0, 0.35);
+  --logo-bubble: #f4f4f5;
+  --logo-mark: #0d0d0d;
+  --logo-cap: #5b8def;
   --border-subtle: rgba(255, 255, 255, 0.06);
   --text-primary: #ffffff;
   --text-secondary: rgba(255, 255, 255, 0.5);

@@ -6,7 +6,8 @@ import { splitChoices } from "../../lib/choices"
 import { rehypeCards } from "../../lib/rehypeCards"
 import type { ChatMessage } from "../../types/chat"
 import { IconButton } from "../ui/IconButton"
-import { CampusIcon, CheckIcon, CopyIcon } from "../ui/icons"
+import { CheckIcon, CopyIcon } from "../ui/icons"
+import { LogoMark } from "../ui/LogoMark"
 import { TypingDots } from "../ui/TypingDots"
 import { ChoicePicker } from "./ChoicePicker"
 import { EmailDraft } from "./EmailDraft"
@@ -83,9 +84,7 @@ export const Message = memo(function Message({ message, onChoose }: MessageProps
   return (
     <div className="msg-in flex min-w-0 flex-col gap-2">
       <span className="flex items-center gap-2 text-[13px] font-medium text-muted">
-        <span aria-hidden className="flex size-6 items-center justify-center rounded-full bg-surface text-fg">
-          <CampusIcon width={14} height={14} />
-        </span>
+        <LogoMark width={26} height={26} className="shrink-0" />
         CampusGuideGPT
       </span>
 

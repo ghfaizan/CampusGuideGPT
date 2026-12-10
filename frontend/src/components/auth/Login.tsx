@@ -12,7 +12,7 @@ import { doc, setDoc } from "firebase/firestore"
 import { auth, db } from "../../lib/firebase"
 import { Button } from "../ui/Button"
 import { TextField } from "../ui/TextField"
-import { CampusIcon } from "../ui/icons"
+import { LogoMark } from "../ui/LogoMark"
 import { cn } from "../../lib/cn"
 
 function errCode(err: unknown): string {
@@ -120,9 +120,7 @@ export function Login({ onContinueAsGuest }: LoginProps) {
     <main className="pb-safe flex min-h-dvh flex-col bg-canvas px-5">
       <div className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center gap-8 py-10">
         <div className="flex flex-col items-center gap-4 text-center">
-          <span className="flex size-12 items-center justify-center rounded-2xl bg-surface text-fg">
-            <CampusIcon width={24} height={24} />
-          </span>
+          <LogoMark width={64} height={64} />
           <div className="flex flex-col gap-1.5">
             <h1 className="font-serif text-[28px] leading-tight text-fg">
               {isSignup ? "Create your account" : "Welcome back"}

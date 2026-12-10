@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <style>
+    .b { fill: #111111; stroke: #111111; }
+    .m { fill: #ffffff; }
+    @media (prefers-color-scheme: dark) {
+      .b { fill: #f4f4f5; stroke: #f4f4f5; }
+      .m { fill: #0d0d0d; }
+    }
+  </style>
+  <g class="b" stroke-linejoin="round" stroke-width="16">
+    <circle cx="257" cy="255" r="178" stroke="none" />
+    <path d="M110 350 88 425l78-26Z" />
+  </g>
+  <g fill="#5b8def">
+    <path d="M257 145 312 166 257 187 202 166Z" />
+    <path d="M228 177v19c0 8 13 14 29 14s29-6 29-14v-19l-29 11Z" />
+    <circle cx="300" cy="192" r="4" />
+    <path d="M298 194h4l3 12h-10Z" />
+  </g>
+  <path d="M300 167v24" stroke="#5b8def" stroke-width="3" />
+  <rect class="m" x="239" y="227" width="38" height="132" rx="19" />
+</svg>
