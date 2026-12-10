@@ -33,7 +33,7 @@ QUEUE_WAIT   = _float("QUEUE_WAIT", 20.0)
 # baked into image
 EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
-RATE_LIMIT        = os.getenv("RATE_LIMIT", "10/minute")
+RATE_LIMIT        = os.getenv("RATE_LIMIT", "60/minute")
 HEALTH_RATE_LIMIT = os.getenv("HEALTH_RATE_LIMIT", "30/minute")
 STATS_RATE_LIMIT  = os.getenv("STATS_RATE_LIMIT", "10/minute")
 DAILY_LIMIT       = _int("DAILY_LIMIT", 100)
