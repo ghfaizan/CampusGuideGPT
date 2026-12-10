@@ -17,7 +17,7 @@ export default function App() {
   }
   if (loading || !user) return null
 
-  if (loginFor === user.uid) return <Login onContinueAsGuest={() => setLoginFor(null)} />
+  if (loginFor === user.uid && user.isAnonymous) return <Login onContinueAsGuest={() => setLoginFor(null)} />
   if (!user.isAnonymous && !user.emailVerified) return <VerifyEmail />
 
   // key by uid so all chat state resets cleanly on account switch

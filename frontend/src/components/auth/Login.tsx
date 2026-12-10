@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react"
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  EmailAuthProvider,
+  linkWithCredential,
   sendEmailVerification,
   sendPasswordResetEmail,
   updateProfile,
@@ -26,6 +28,7 @@ function friendlyError(code: string): string {
     case "auth/user-not-found":
       return "Incorrect email or password"
     case "auth/email-already-in-use":
+    case "auth/credential-already-in-use":
       return "An account with this email already exists"
     case "auth/weak-password":
       return "Password should be at least 6 characters"
@@ -66,7 +69,11 @@ export function Login({ onContinueAsGuest }: LoginProps) {
     setLoading(true)
     try {
       if (isSignup) {
-        const cred = await createUserWithEmailAndPassword(auth, email, password)
+        const guest = auth.currentUser?.isAnonymous ? auth.currentUser : null
+        // keep guest uid
+        const cred = guest
+          ? await linkWithCredential(guest, EmailAuthProvider.credential(email, password))
+          : await createUserWithEmailAndPassword(auth, email, password)
         await updateProfile(cred.user, { displayName: `${firstName} ${lastName}` })
         await setDoc(doc(db, "users", cred.user.uid), {
           firstName,
@@ -76,6 +83,8 @@ export function Login({ onContinueAsGuest }: LoginProps) {
           createdAt: new Date().toISOString(),
         })
         await sendEmailVerification(cred.user)
+        // same uid, wake listeners
+        if (guest) await cred.user.getIdToken(true)
       } else {
         await signInWithEmailAndPassword(auth, email, password)
       }

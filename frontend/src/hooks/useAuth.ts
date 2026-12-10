@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { onAuthStateChanged, signInAnonymously, type User } from "firebase/auth"
+import { onIdTokenChanged, signInAnonymously, type User } from "firebase/auth"
 import { auth } from "../lib/firebase"
 
 export interface AuthState {
@@ -12,7 +12,8 @@ export function useAuth(): AuthState {
   const [state, setState] = useState<AuthState>({ user: null, loading: true, error: null })
 
   useEffect(() => {
-    return onAuthStateChanged(auth, (user) => {
+    // also fires on guest upgrade
+    return onIdTokenChanged(auth, (user) => {
       if (user) {
         setState({ user, loading: false, error: null })
         return
