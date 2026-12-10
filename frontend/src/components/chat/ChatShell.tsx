@@ -69,14 +69,21 @@ export function ChatShell({ user, onSignIn }: ChatShellProps) {
     if (id === activeId) newChat()
   }
 
+  const handleSignOut = () => void signOut(auth)
+  const firstName = user.displayName?.trim().split(/\s+/)[0]
+
   const sidebar = (
     <Sidebar
       conversations={conversations}
       activeId={activeId}
       disabled={isSending}
+      userName={user.isAnonymous ? "Guest" : user.displayName?.trim() || user.email || "You"}
+      isGuest={user.isAnonymous}
       onSelect={handleSelect}
       onNew={handleNew}
       onDelete={handleDelete}
+      onSignIn={onSignIn}
+      onSignOut={handleSignOut}
     />
   )
 
@@ -94,11 +101,17 @@ export function ChatShell({ user, onSignIn }: ChatShellProps) {
       {drawerOpen && (
         <div className="fixed inset-0 z-40 md:hidden">
           <div
-            className="absolute inset-0 bg-black/50"
+            className="drawer-fade absolute inset-0 bg-black/50"
             onClick={() => setSidebarOpen(false)}
             aria-hidden
           />
-          <div ref={drawerRef} role="dialog" aria-label="Chat history" className="absolute inset-y-0 left-0 shadow-xl">
+          <div
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Chat history"
+            className="drawer-slide absolute inset-y-0 left-0 shadow-xl"
+          >
             {sidebar}
           </div>
         </div>
@@ -111,15 +124,17 @@ export function ChatShell({ user, onSignIn }: ChatShellProps) {
           onNewChat={handleNew}
           isGuest={user.isAnonymous}
           onSignIn={onSignIn}
-          onSignOut={() => void signOut(auth)}
+          onSignOut={handleSignOut}
         />
 
         {messages.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-7 overflow-y-auto px-4">
-            <EmptyState name={user.displayName?.trim().split(/\s+/)[0]} />
-            <div className="flex w-full flex-col gap-1">
-              <Composer onSend={sendMessage} onStop={stop} isSending={isSending} />
+          <div className="flex min-h-0 flex-1 flex-col md:items-center md:justify-center md:gap-7 md:px-4">
+            <div className="flex flex-1 items-center justify-center px-6 md:flex-none">
+              <EmptyState name={firstName} />
+            </div>
+            <div className="flex w-full flex-col gap-3 md:flex-col-reverse">
               <StarterQuestions isDisabled={isSending} onPick={(q) => void sendMessage(q)} />
+              <Composer onSend={sendMessage} onStop={stop} isSending={isSending} />
             </div>
           </div>
         ) : (

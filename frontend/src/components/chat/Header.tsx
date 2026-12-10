@@ -1,6 +1,6 @@
 import { Button } from "../ui/Button"
 import { IconButton } from "../ui/IconButton"
-import { PlusIcon, SidebarIcon } from "../ui/icons"
+import { EditIcon, MenuIcon, SidebarIcon } from "../ui/icons"
 import { ThemeToggle } from "./ThemeToggle"
 
 interface HeaderProps {
@@ -14,20 +14,32 @@ interface HeaderProps {
 
 export function Header({ sidebarOpen, onToggleSidebar, onNewChat, isGuest, onSignIn, onSignOut }: HeaderProps) {
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between px-2 sm:px-3">
+    <header className="relative z-20 flex h-14 shrink-0 items-center justify-between bg-canvas px-1.5 md:px-3">
       <div className="flex items-center gap-0.5">
         <IconButton
           label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
           aria-expanded={sidebarOpen}
           onClick={onToggleSidebar}
         >
-          <SidebarIcon />
+          <MenuIcon className="md:hidden" />
+          <SidebarIcon className="hidden md:block" />
         </IconButton>
-        <IconButton label="New chat" onClick={onNewChat}>
-          <PlusIcon />
-        </IconButton>
+        {!sidebarOpen && (
+          <IconButton label="New chat" className="hidden md:inline-flex" onClick={onNewChat}>
+            <EditIcon />
+          </IconButton>
+        )}
       </div>
-      <div className="flex items-center gap-0.5">
+
+      <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 text-[16px] font-medium text-fg md:hidden">
+        CampusGuideGPT
+      </span>
+
+      <IconButton label="New chat" className="md:hidden" onClick={onNewChat}>
+        <EditIcon />
+      </IconButton>
+
+      <div className="hidden items-center gap-0.5 md:flex">
         <ThemeToggle />
         <Button variant="ghost" size="sm" className="text-muted hover:text-fg" onClick={isGuest ? onSignIn : onSignOut}>
           {isGuest ? "Sign in" : "Sign out"}

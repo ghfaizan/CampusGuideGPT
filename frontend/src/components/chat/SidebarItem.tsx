@@ -24,7 +24,7 @@ export function SidebarItem({ title, isActive, disabled, onSelect, onDelete }: S
         disabled={disabled}
         aria-current={isActive ? "page" : undefined}
         className={cn(
-          "min-w-0 flex-1 truncate rounded-lg px-2.5 py-2 text-left text-[13px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50",
+          "min-h-11 min-w-0 flex-1 truncate rounded-lg px-2.5 py-2 text-left text-[15px] outline-none md:min-h-9 md:text-[13px] transition-colors focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50",
           isActive ? "text-fg" : "text-muted group-hover:text-fg",
         )}
       >
@@ -34,7 +34,7 @@ export function SidebarItem({ title, isActive, disabled, onSelect, onDelete }: S
         label="Delete chat"
         disabled={disabled}
         onClick={onDelete}
-        className="size-7 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+        className="size-9 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:size-7 [@media(hover:hover)]:opacity-0"
       >
         <TrashIcon />
       </IconButton>
