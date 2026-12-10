@@ -1,6 +1,8 @@
 const QUESTIONS = [
-  "I'm travelling to Wernigerode next week. Can you help me prepare?",
-  "What will my first week at Hochschule Harz look like?",
+  { title: "Register my address", detail: "Anmeldung in Wernigerode", ask: "How do I register my address in Wernigerode?" },
+  { title: "Find student housing", detail: "dorms and flats near campus", ask: "Where can I find student housing in Wernigerode?" },
+  { title: "My first week", detail: "what to do after arriving", ask: "What will my first week at Hochschule Harz look like?" },
+  { title: "Open a bank account", detail: "what I need and where to go", ask: "How do I open a bank account as a student in Germany?" },
 ]
 
 interface StarterQuestionsProps {
@@ -10,16 +12,20 @@ interface StarterQuestionsProps {
 
 export function StarterQuestions({ isDisabled, onPick }: StarterQuestionsProps) {
   return (
-    <ul aria-label="Example questions" className="mx-auto flex w-full max-w-[768px] flex-wrap justify-center gap-2 px-4 sm:px-6">
-      {QUESTIONS.map((question) => (
-        <li key={question}>
+    <ul
+      aria-label="Example questions"
+      className="no-scrollbar mx-auto flex w-full max-w-[768px] snap-x gap-2 overflow-x-auto px-3 sm:px-6 md:grid md:grid-cols-2 md:overflow-visible"
+    >
+      {QUESTIONS.map((q) => (
+        <li key={q.ask} className="shrink-0 snap-start">
           <button
             type="button"
             disabled={isDisabled}
-            onClick={() => onPick(question)}
-            className="min-h-11 rounded-full bg-fg/[0.04] px-4 py-2 text-left text-[14px] text-muted outline-none transition-colors duration-150 hover:bg-fg/[0.07] hover:text-fg focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50 motion-reduce:transition-none"
+            onClick={() => onPick(q.ask)}
+            className="flex min-h-14 w-[200px] flex-col justify-center rounded-2xl bg-fg/[0.04] px-4 py-2.5 text-left outline-none transition-colors duration-150 hover:bg-fg/[0.07] focus-visible:ring-2 focus-visible:ring-accent active:bg-fg/[0.09] disabled:opacity-50 motion-reduce:transition-none md:w-full"
           >
-            {question}
+            <span className="text-[14px] font-medium text-fg">{q.title}</span>
+            <span className="truncate text-[13px] text-muted">{q.detail}</span>
           </button>
         </li>
       ))}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 const NEAR_BOTTOM_PX = 120
 
@@ -11,18 +11,23 @@ export function useAutoScroll(signature: string) {
   const containerRef = useRef<HTMLDivElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
   const pinnedRef = useRef(true)
+  const [isPinned, setIsPinned] = useState(true)
 
   const handleScroll = useCallback(() => {
     const el = containerRef.current
     if (!el) return
-    pinnedRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX
+    const pinned = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX
+    pinnedRef.current = pinned
+    setIsPinned(pinned)
+  }, [])
+
+  const scrollToBottom = useCallback(() => {
+    bottomRef.current?.scrollIntoView({ block: "end", behavior: "smooth" })
   }, [])
 
   useEffect(() => {
-    if (pinnedRef.current) {
-      bottomRef.current?.scrollIntoView({ block: "end", behavior: "smooth" })
-    }
-  }, [signature])
+    if (pinnedRef.current) scrollToBottom()
+  }, [signature, scrollToBottom])
 
-  return { containerRef, bottomRef, handleScroll }
+  return { containerRef, bottomRef, handleScroll, isPinned, scrollToBottom }
 }
