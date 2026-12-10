@@ -211,7 +211,9 @@ if something fails mid-answer you get `{"type": "error", "message": "..."}` inst
 
 **check stats:**
 
-    GET /stats?secret=your-secret-key
+    curl -H "X-Stats-Secret: your-secret-key" https://your-backend/stats
+
+the secret goes in a header, not the URL, so it never shows up in request logs.
 
 ---
 
