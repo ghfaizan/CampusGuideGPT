@@ -1,8 +1,8 @@
 const QUESTIONS = [
+  { title: "Prepare my trip", detail: "travelling to Wernigerode soon", ask: "I'm travelling to Wernigerode next week. Can you help me prepare?" },
+  { title: "My first week", detail: "what to do after arriving", ask: "What will my first week at Hochschule Harz look like?" },
   { title: "Register my address", detail: "Anmeldung in Wernigerode", ask: "How do I register my address in Wernigerode?" },
   { title: "Find student housing", detail: "dorms and flats near campus", ask: "Where can I find student housing in Wernigerode?" },
-  { title: "My first week", detail: "what to do after arriving", ask: "What will my first week at Hochschule Harz look like?" },
-  { title: "Open a bank account", detail: "what I need and where to go", ask: "How do I open a bank account as a student in Germany?" },
 ]
 
 interface StarterQuestionsProps {
