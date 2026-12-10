@@ -13,6 +13,7 @@ import { auth, db } from "../../lib/firebase"
 import { Button } from "../ui/Button"
 import { TextField } from "../ui/TextField"
 import { CampusIcon } from "../ui/icons"
+import { cn } from "../../lib/cn"
 
 function errCode(err: unknown): string {
   if (typeof err === "object" && err !== null && "code" in err) {
@@ -109,67 +110,71 @@ export function Login({ onContinueAsGuest }: LoginProps) {
     }
   }
 
-  return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-canvas px-5 py-12">
-      <div className="mb-7 flex flex-col items-center gap-2.5">
-        <CampusIcon className="size-7 text-fg" />
-        <span className="text-[17px] font-semibold tracking-tight text-fg">CampusGuideGPT</span>
-      </div>
+  const switchMode = () => {
+    setIsSignup((v) => !v)
+    setError("")
+    setResetSent(false)
+  }
 
-      <form
-        onSubmit={handleSubmit}
-        className="flex w-full max-w-[400px] flex-col gap-4 rounded-[1.5rem] bg-sidebar p-8 sm:p-9"
-        style={{
-          boxShadow: "0 0 0 1px var(--border-subtle), 0 16px 50px -12px rgba(0, 0, 0, 0.28)",
-        }}
-      >
-        <div className="mb-1 flex flex-col gap-1.5 text-center">
-          <h1 className="text-[24px] font-semibold tracking-tight text-fg">
-            {isSignup ? "Create your account" : "Welcome back"}
-          </h1>
-          <p className="text-[15px] text-muted">
-            {isSignup
-              ? "Sign up to start using CampusGuideGPT"
-              : "Sign in to CampusGuideGPT to continue"}
-          </p>
+  return (
+    <main className="pb-safe flex min-h-dvh flex-col bg-canvas px-5">
+      <div className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center gap-8 py-10">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <span className="flex size-12 items-center justify-center rounded-2xl bg-surface text-fg">
+            <CampusIcon width={24} height={24} />
+          </span>
+          <div className="flex flex-col gap-1.5">
+            <h1 className="font-serif text-[28px] leading-tight text-fg">
+              {isSignup ? "Create your account" : "Welcome back"}
+            </h1>
+            <p className="text-[15px] text-muted">
+              {isSignup ? "Your chats stay with you on every device" : "Sign in to continue to CampusGuideGPT"}
+            </p>
+          </div>
         </div>
 
-        {isSignup && (
-          <div className="flex gap-3">
-            <TextField
-              label="First name"
-              hideLabel
-              placeholder="First name"
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-              required
-            />
-            <TextField
-              label="Last name"
-              hideLabel
-              placeholder="Last name"
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-              required
-            />
-          </div>
-        )}
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+          {isSignup && (
+            <div className="flex gap-3">
+              <TextField
+                label="First name"
+                hideLabel
+                placeholder="First name"
+                autoComplete="given-name"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                required
+              />
+              <TextField
+                label="Last name"
+                hideLabel
+                placeholder="Last name"
+                autoComplete="family-name"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                required
+              />
+            </div>
+          )}
 
-        <TextField
-          label="Email address"
-          hideLabel
-          type="email"
-          placeholder="Email address"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
+          <TextField
+            label="Email address"
+            hideLabel
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            placeholder="Email address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
 
-        <div className="flex flex-col gap-1.5">
           <TextField
             label="Password"
             hideLabel
             type={showPassword ? "text" : "password"}
+            autoComplete={isSignup ? "new-password" : "current-password"}
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -179,75 +184,78 @@ export function Login({ onContinueAsGuest }: LoginProps) {
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="rounded px-2 py-1 text-[13px] text-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                aria-pressed={showPassword}
+                className="min-h-9 rounded-lg px-2.5 text-[13px] text-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
             }
           />
+
           {!isSignup && (
             <button
               type="button"
               onClick={handleReset}
-              className="self-end rounded text-[13px] text-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="min-h-9 self-end rounded-lg px-1 text-[13px] text-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              {resetSent ? "Reset email sent — check your inbox" : "Forgot password?"}
+              {resetSent ? "Reset email sent. Check your inbox" : "Forgot password?"}
             </button>
           )}
-        </div>
 
-        {isSignup && (
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="hh-student" className="text-sm text-muted">
-              Are you a student at Hochschule Harz?
-            </label>
-            <select
-              id="hh-student"
-              value={isHHStudent}
-              onChange={(e) => setIsHHStudent(e.target.value)}
-              required
-              className="w-full rounded-xl bg-surface px-3.5 py-3 text-[15px] text-fg outline-none ring-1 ring-inset ring-subtle transition-shadow focus-visible:ring-2 focus-visible:ring-accent"
+          {isSignup && (
+            <fieldset className="mt-1 flex flex-col gap-2">
+              <legend className="mb-2 px-1 text-[14px] text-muted">Are you a student at Hochschule Harz?</legend>
+              <div className="flex gap-2" role="radiogroup">
+                {(["yes", "no"] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    role="radio"
+                    aria-checked={isHHStudent === v}
+                    onClick={() => setIsHHStudent(v)}
+                    className={cn(
+                      "h-11 flex-1 rounded-full text-[15px] font-medium outline-none ring-1 ring-inset transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-accent",
+                      isHHStudent === v ? "bg-fg text-canvas ring-transparent" : "bg-surface text-muted ring-subtle hover:text-fg",
+                    )}
+                  >
+                    {v === "yes" ? "Yes" : "No"}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          {error && (
+            <p role="alert" className="rounded-2xl bg-danger/10 px-4 py-3 text-[14px] text-danger">
+              {error}
+            </p>
+          )}
+
+          <Button type="submit" isLoading={loading} className="mt-2 h-12 w-full rounded-full text-[16px]">
+            {isSignup ? "Create account" : "Sign in"}
+          </Button>
+        </form>
+
+        <div className="flex flex-col items-center gap-1 text-[14px] text-muted">
+          <p>
+            {isSignup ? "Already have an account?" : "Don't have an account?"}{" "}
+            <button
+              type="button"
+              onClick={switchMode}
+              className="min-h-11 rounded-lg px-1 font-medium text-fg underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <option value="" disabled>
-                Select an option
-              </option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
-            </select>
-          </div>
-        )}
-
-        {error && (
-          <p role="alert" className="rounded-xl bg-danger/10 px-3.5 py-2.5 text-[13px] text-danger">
-            {error}
+              {isSignup ? "Sign in" : "Sign up"}
+            </button>
           </p>
-        )}
-
-        <Button type="submit" isLoading={loading} className="mt-1 w-full">
-          {isSignup ? "Sign up" : "Sign in"}
-        </Button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setIsSignup((v) => !v)
-            setError("")
-            setResetSent(false)
-          }}
-          className="rounded text-center text-[13px] text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          {isSignup ? "Already have an account? " : "Don't have an account? "}
-          <span className="font-medium text-fg">{isSignup ? "Sign in" : "Sign up"}</span>
-        </button>
-      </form>
-
-      <button
-        type="button"
-        onClick={onContinueAsGuest}
-        className="mt-5 min-h-11 rounded px-3 text-[13px] text-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-      >
-        Continue as guest
-      </button>
-    </div>
+          <button
+            type="button"
+            onClick={onContinueAsGuest}
+            className="min-h-11 rounded-lg px-3 text-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            Continue as guest
+          </button>
+        </div>
+      </div>
+    </main>
   )
 }

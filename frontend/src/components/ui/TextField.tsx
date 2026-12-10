@@ -17,7 +17,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   const errorId = `${fieldId}-error`
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
       <label htmlFor={fieldId} className={cn("text-sm text-muted", hideLabel && "sr-only")}>
         {label}
       </label>
@@ -28,8 +28,8 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           className={cn(
-            "w-full rounded-xl bg-surface px-3.5 py-3 text-[15px] text-fg outline-none ring-1 ring-inset ring-subtle transition-shadow placeholder:text-faint focus-visible:ring-2 focus-visible:ring-accent",
-            trailing && "pr-11",
+            "h-12 w-full rounded-2xl bg-surface px-4 text-[16px] text-fg outline-none ring-1 ring-inset ring-subtle transition-shadow duration-150 placeholder:text-faint focus-visible:ring-2 focus-visible:ring-accent",
+            trailing && "pr-16",
             error && "ring-danger",
             className,
           )}
