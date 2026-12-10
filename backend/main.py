@@ -7,7 +7,7 @@ import json
 import re
 from collections.abc import AsyncIterator
 from typing import Literal
-from fastapi import FastAPI, Request, Depends
+from fastapi import FastAPI, Request, Depends, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -34,7 +34,13 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-limiter = Limiter(key_func=get_remote_address)
+def _rate_key(request: Request) -> str:
+    # proxy ip is shared
+    uid = getattr(request.state, "uid", None)
+    return f"uid:{uid}" if uid else get_remote_address(request)
+
+
+limiter = Limiter(key_func=_rate_key)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -51,8 +57,8 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 vectors = VectorService()
@@ -66,7 +72,7 @@ class Turn(BaseModel):
 
 
 class QueryRequest(BaseModel):
-    question: str
+    question: str = Field(max_length=4000)
     history: list[Turn] = Field(default_factory=list, max_length=6)
 
 
@@ -143,7 +149,7 @@ async def health(request: Request):
 
 @app.get("/stats")
 @limiter.limit(STATS_RATE_LIMIT)
-async def stats(request: Request, secret: str = ""):
+async def stats(request: Request, secret: str = Header("", alias="X-Stats-Secret")):
     # empty secret = locked
     if not STATS_SECRET or not hmac.compare_digest(secret.encode(), STATS_SECRET.encode()):
         return JSONResponse(status_code=403, content={"error": "forbidden"})

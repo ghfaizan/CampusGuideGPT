@@ -49,4 +49,6 @@ def verify_token(request: Request):
     if not is_guest and not decoded.get("email_verified", False):
         raise HTTPException(status_code=403, detail="email not verified")
 
+    # rate limit key
+    request.state.uid = decoded["uid"]
     return decoded
